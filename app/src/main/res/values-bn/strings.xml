@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BanglaBeam</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">হোম</string>
+    <string name="nav_recents">সাম্প্রতিক</string>
+    <string name="nav_favourites">পছন্দের</string>
+    <string name="nav_menu">মেনু</string>
+
+    <!-- Top Bar & Search -->
+    <string name="search_hint">চ্যানেল খুঁজুন…</string>
+    <string name="cd_search">সার্চ</string>
+    <string name="cd_refresh">চ্যানেল রিফ্রেশ করুন</string>
+    <string name="cd_close">বন্ধ করুন</string>
+    <string name="cd_next_channel">পরবর্তী চ্যানেল</string>
+
+    <!-- Player Controls -->
+    <string name="cd_play_pause">প্লে বা পজ</string>
+    <string name="cd_mute">মিউট বা আনমিউট</string>
+    <string name="cd_fullscreen">ফুলস্ক্রিন</string>
+    <string name="cd_back">ফুলস্ক্রিন বন্ধ করুন</string>
+    <string name="cd_favourite">ফেভারিট টগল</string>
+    <string name="cd_quality">ভিডিও কোয়ালিটি</string>
+    <string name="live_badge">লাইভ</string>
+    <string name="stream_error">চ্যানেল চালু হচ্ছে না, আবার চেষ্টা করা হচ্ছে…</string>
+    <string name="stream_failed">চ্যানেলটি পাওয়া যাচ্ছে না। আবার চেষ্টা করতে ট্যাপ করুন।</string>
+    <string name="retry">আবার চেষ্টা করুন</string>
+
+    <!-- Dead / offline channels & auto-advance -->
+    <string name="channel_offline_title">চ্যানেল অফলাইন</string>
+    <string name="channel_offline_message">“%1$s” চ্যানেলটি এখন চালু নেই অথবা কাজ করছে না।</string>
+    <string name="play_next_channel">পরের চ্যানেল চালান</string>
+    <string name="try_again">তবু চেষ্টা করুন</string>
+    <string name="playing_next">চ্যানেলটি চালু হচ্ছে না — পরেরটি চালানো হচ্ছে…</string>
+    <string name="no_next_channel">অন্য কোনো চ্যানেল নেই</string>
+
+    <!-- Lists & States -->
+    <string name="category_all">সব</string>
+    <string name="category_general">সাধারণ</string>
+    <string name="category_movies">সিনেমা</string>
+    <string name="category_music">সংগীত</string>
+    <string name="category_sports">খেলাধুলা</string>
+    <string name="category_news">সংবাদ</string>
+    <string name="category_kids">শিশু</string>
+    <string name="category_islamic">ইসলামিক</string>
+    <string name="category_documentary">ডকুমেন্টারি</string>
+    <string name="category_others">অন্যান্য</string>
+    <string name="category_with_count">%1$s (%2$d)</string>
+    <string name="offline_badge">অফলাইন</string>
+    <string name="empty_channels">কোনো চ্যানেল পাওয়া যায়নি</string>
+    <string name="empty_recents">এখনো কোনো চ্যানেল দেখা হয়নি</string>
+    <string name="empty_favourites">ফেভারিটে রাখতে চ্যানেলে লং-প্রেস করুন বা ♥ চাপুন</string>
+    <string name="fav_added">পছন্দের তালিকায় যোগ হয়েছে</string>
+    <string name="fav_removed">পছন্দের তালিকা থেকে সরানো হয়েছে</string>
+    <string name="loading_channels">চ্যানেল লোড হচ্ছে…</string>
+    <string name="offline_cache_notice">সংরক্ষিত চ্যানেল তালিকা দেখানো হচ্ছে</string>
+
+    <!-- Profile / Settings -->
+    <string name="profile_title">BanglaBeam</string>
+    <string name="profile_subtitle">আধুনিক Media3 স্ট্রিমিং প্লেয়ার</string>
+    <string name="stat_channels">চ্যানেল</string>
+    <string name="stat_recents">সাম্প্রতিক</string>
+    <string name="stat_favourites">পছন্দের</string>
+    <string name="setting_quality">ভিডিও কোয়ালিটি</string>
+    <string name="setting_language">ভাষা</string>
+    <string name="setting_auto_boot">ডিভাইস চালু হলে অটো-স্টার্ট</string>
+    <string name="setting_clear_recents">সাম্প্রতিক হিস্ট্রি মুছুন</string>
+    <string name="setting_check_update">আপডেট চেক করুন</string>
+    <string name="setting_about">অ্যাপ সম্পর্কে ও প্রাইভেসি</string>
+    <string name="lang_english">English</string>
+    <string name="lang_bangla">বাংলা</string>
+    <string name="quality_auto">Auto</string>
+    <string name="quality_low">Low</string>
+    <string name="quality_normal">Normal</string>
+    <string name="quality_high">High</string>
+    <string name="recents_cleared">সাম্প্রতিক হিস্ট্রি মুছে ফেলা হয়েছে</string>
+    <string name="refresh_done">চ্যানেল তালিকা রিফ্রেশ হয়েছে</string>
+    <string name="up_to_date">আপনি সর্বশেষ ভার্সন ব্যবহার করছেন</string>
+    <string name="update_title">নতুন আপডেট উপলব্ধ</string>
+    <string name="update_now">আপডেট করুন</string>
+    <string name="later">পরে</string>
+    <string name="app_unavailable_title">সার্ভিস নোটিশ</string>
+    <string name="about_message">BanglaBeam v%1$s\n\nএই অ্যাপটি আপনার নির্ধারিত HTTPS এন্ডপয়েন্ট থেকে নিরাপদে চ্যানেল কনফিগ লোড করে এবং AndroidX Media3 দিয়ে ভিডিও প্লে করে।\n\nকোনো ব্যক্তিগত আইডি (যেমন ANDROID_ID) সংগ্রহ বা সার্ভারে পাঠানো হয় না। পছন্দের তালিকা ও সাম্প্রতিক হিস্ট্রি কেবল আপনার ডিভাইসেই সংরক্ষিত থাকে।</string>
+    <string name="ok">ঠিক আছে</string>
+
+    <!-- TV Interface -->
+    <string name="tv_tagline">যেকোনো সময় লাইভ দেখুন।</string>
+    <string name="tv_home">হোম</string>
+    <string name="tv_live_tv">লাইভ টিভি</string>
+    <string name="tv_categories">ক্যাটাগরি</string>
+    <string name="tv_favourite">পছন্দের</string>
+    <string name="tv_settings">সেটিংস</string>
+    <string name="tv_channels">চ্যানেল</string>
+    <string name="tv_see_all">সব দেখুন</string>
+    <string name="tv_channel_number">চ্যানেল %1$d</string>
+    <string name="tv_enter_channel">চ্যানেল নম্বর লিখুন</string>
+    <string name="tv_no_channel_found">%1$d নম্বরের কোনো চ্যানেল পাওয়া যায়নি</string>
+    <string name="tv_all_channels">সব চ্যানেল</string>
+    <string name="tv_favourite_channels">পছন্দের চ্যানেল</string>
+
+    <!-- TV channel search -->
+    <string name="tv_search">সার্চ</string>
+    <string name="tv_no_results">কোনো চ্যানেল পাওয়া যায়নি</string>
+    <string name="search_clear">মুছুন</string>
+
+    <!-- Player options: captions -->
+    <string name="cd_captions">ক্যাপশন চালু/বন্ধ</string>
+    <string name="captions_on">ক্যাপশন চালু</string>
+    <string name="captions_off">ক্যাপশন বন্ধ</string>
+
+    <!-- Player options: aspect ratio -->
+    <string name="cd_aspect">অ্যাসপেক্ট রেশিও বদলান</string>
+    <string name="setting_aspect">ভিডিও অ্যাসপেক্ট</string>
+    <string name="aspect_fit">ফিট</string>
+    <string name="aspect_fill">ফিল</string>
+    <string name="aspect_stretch">স্ট্রেচ</string>
+
+    <!-- Settings: sorting, sleep timer, resume, remote guide -->
+    <string name="setting_sort">চ্যানেল সাজান</string>
+    <string name="sort_number">নম্বর অনুযায়ী</string>
+    <string name="sort_name">নাম অনুযায়ী</string>
+    <string name="sort_category">ক্যাটাগরি অনুযায়ী</string>
+    <string name="setting_sleep_timer">স্লিপ টাইমার</string>
+    <string name="sleep_off">বন্ধ</string>
+    <string name="sleep_minutes">%d মিনিট</string>
+    <string name="sleep_ended">স্লিপ টাইমার শেষ — প্লেয়াব্যাক থেমে গেছে।</string>
+    <string name="setting_resume_channel">শেষ চ্যানেল চালু রাখুন</string>
+    <string name="state_on">চালু</string>
+    <string name="state_off">বন্ধ</string>
+    <string name="setting_remote_guide">রিমোট গাইড</string>
+    <string name="remote_guide_message">D-pad — ফোকাস সরান (হোম রোতে: চ্যানেল বদল)\nOK / মাঝের বাটন — নির্বাচিত আইটেম খুলুন\nCH+ / CH− — পরবর্তী / আগের চ্যানেল\n0–9 — চ্যানেল নম্বর লিখুন (OK = যান, Back = ঠিক করুন)\nBack — ফুলস্ক্রিন বন্ধ / পেছনে যান\nPlay / Pause — প্লেয়াব্যাক থামান / চালু করুন</string>
+</resources>

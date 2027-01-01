@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_root">#0B0F1A</color>
+    <color name="bg_surface">#141B2D</color>
+    <color name="bg_surface_elevated">#1C2540</color>
+    <color name="stroke_subtle">#263354</color>
+
+    <color name="accent_cyan">#00E0FF</color>
+    <color name="accent_mint">#00E5A0</color>
+    <color name="accent_pink">#FF4D94</color>
+    <color name="accent_orange">#FF8A00</color>
+    <color name="accent_purple">#7C4DFF</color>
+    <color name="live_red">#FF3B5C</color>
+
+    <color name="text_primary">#F4F7FF</color>
+    <color name="channel_name">#FFFFFF</color>
+    <color name="text_secondary">#9AA8C7</color>
+    <color name="text_muted">#667598</color>
+
+    <color name="player_scrim">#99000000</color>
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+
+    <!-- TV Interface -->
+    <color name="tv_accent">#7C4DFF</color>
+    <color name="tv_sidebar_bg">#120E20</color>
+    <color name="tv_sidebar_selected">#6C3CE0</color>
+    <color name="tv_card_bg">#1C2540</color>
+    <color name="tv_card_focused">#251C4A</color>
+    <color name="tv_card_stroke">#263354</color>
+    <color name="tv_card_stroke_focused">#7C4DFF</color>
+    <color name="tv_text_muted">#8892B0</color>
+    <color name="tv_gradient_start">#1B1136</color>
+    <color name="tv_gradient_end">#0D0A1A</color>
+</resources>

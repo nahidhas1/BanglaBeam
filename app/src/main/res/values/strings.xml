@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BanglaBeam</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_recents">Recents</string>
+    <string name="nav_favourites">Favourites</string>
+    <string name="nav_menu">Menu</string>
+
+    <!-- Top Bar & Search -->
+    <string name="search_hint">Search channels…</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_refresh">Refresh channels</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_next_channel">Next channel</string>
+
+    <!-- Player Controls -->
+    <string name="cd_play_pause">Play or pause</string>
+    <string name="cd_mute">Mute or unmute</string>
+    <string name="cd_fullscreen">Toggle fullscreen</string>
+    <string name="cd_back">Exit fullscreen</string>
+    <string name="cd_favourite">Toggle favourite</string>
+    <string name="cd_quality">Video quality</string>
+    <string name="live_badge">LIVE</string>
+    <string name="stream_error">Unable to play channel. Retrying…</string>
+    <string name="stream_failed">Channel unavailable. Tap to retry.</string>
+    <string name="retry">Retry</string>
+
+    <!-- Dead / offline channels & auto-advance -->
+    <string name="channel_offline_title">Channel Offline</string>
+    <string name="channel_offline_message">“%1$s” is currently offline or not working.</string>
+    <string name="play_next_channel">Play Next Channel</string>
+    <string name="try_again">Try Again</string>
+    <string name="playing_next">Channel unavailable — playing the next one…</string>
+    <string name="no_next_channel">No other channel available</string>
+
+    <!-- Lists & States -->
+    <string name="category_all">All</string>
+    <string name="category_general">General</string>
+    <string name="category_movies">Movies</string>
+    <string name="category_music">Music</string>
+    <string name="category_sports">Sports</string>
+    <string name="category_news">News</string>
+    <string name="category_kids">Kids</string>
+    <string name="category_islamic">Islamic</string>
+    <string name="category_documentary">Documentary</string>
+    <string name="category_others">Others</string>
+    <string name="category_with_count">%1$s (%2$d)</string>
+    <string name="offline_badge">OFFLINE</string>
+    <string name="empty_channels">No channels found</string>
+    <string name="empty_recents">No recently watched channels yet</string>
+    <string name="empty_favourites">Long-press a channel or tap ♥ to save favourites</string>
+    <string name="fav_added">Added to Favourites</string>
+    <string name="fav_removed">Removed from Favourites</string>
+    <string name="loading_channels">Loading channels…</string>
+    <string name="offline_cache_notice">Showing cached channels</string>
+
+    <!-- Profile / Settings -->
+    <string name="profile_title">BanglaBeam</string>
+    <string name="profile_subtitle">Modern Media3 Streaming Player</string>
+    <string name="stat_channels">Channels</string>
+    <string name="stat_recents">Recents</string>
+    <string name="stat_favourites">Favourites</string>
+    <string name="setting_quality">Video Quality</string>
+    <string name="setting_language">Language</string>
+    <string name="setting_auto_boot">Auto-start on device boot</string>
+    <string name="setting_clear_recents">Clear Recent History</string>
+    <string name="setting_check_update">Check for Update</string>
+    <string name="setting_about">About &amp; Privacy</string>
+    <string name="lang_english">English</string>
+    <string name="lang_bangla">বাংলা</string>
+    <string name="quality_auto">Auto</string>
+    <string name="quality_low">Low</string>
+    <string name="quality_normal">Normal</string>
+    <string name="quality_high">High</string>
+    <string name="recents_cleared">Recent history cleared</string>
+    <string name="refresh_done">Channels refreshed</string>
+    <string name="up_to_date">You are using the latest version</string>
+    <string name="update_title">Update Available</string>
+    <string name="update_now">Update</string>
+    <string name="later">Later</string>
+    <string name="app_unavailable_title">Service Notice</string>
+    <string name="about_message">BanglaBeam v%1$s\n\nThis app loads channel configuration securely from your configured HTTPS endpoint and uses AndroidX Media3 for playback.\n\nNo personal identifiers (such as ANDROID_ID) are collected or transmitted. Favourites and recent history are stored only on your device.</string>
+    <string name="ok">OK</string>
+
+    <!-- TV Interface -->
+    <string name="tv_tagline">Watch Live. Anytime.</string>
+    <string name="tv_home">Home</string>
+    <string name="tv_live_tv">Live TV</string>
+    <string name="tv_categories">Categories</string>
+    <string name="tv_favourite">Favourite</string>
+    <string name="tv_settings">Settings</string>
+    <string name="tv_channels">Channels</string>
+    <string name="tv_see_all">See All</string>
+    <string name="tv_channel_number">Channel %1$d</string>
+    <string name="tv_enter_channel">Enter channel number</string>
+    <string name="tv_no_channel_found">No channel found for number %1$d</string>
+    <string name="tv_all_channels">All Channels</string>
+    <string name="tv_favourite_channels">Favourite Channels</string>
+
+    <!-- TV channel search -->
+    <string name="tv_search">Search</string>
+    <string name="tv_no_results">No channels found</string>
+    <string name="search_clear">Clear</string>
+
+    <!-- Player options: captions -->
+    <string name="cd_captions">Toggle captions</string>
+    <string name="captions_on">Captions on</string>
+    <string name="captions_off">Captions off</string>
+
+    <!-- Player options: aspect ratio -->
+    <string name="cd_aspect">Change aspect ratio</string>
+    <string name="setting_aspect">Video Aspect</string>
+    <string name="aspect_fit">Fit</string>
+    <string name="aspect_fill">Fill</string>
+    <string name="aspect_stretch">Stretch</string>
+
+    <!-- Settings: sorting, sleep timer, resume, remote guide -->
+    <string name="setting_sort">Sort Channels</string>
+    <string name="sort_number">By number</string>
+    <string name="sort_name">By name</string>
+    <string name="sort_category">By category</string>
+    <string name="setting_sleep_timer">Sleep Timer</string>
+    <string name="sleep_off">Off</string>
+    <string name="sleep_minutes">%d min</string>
+    <string name="sleep_ended">Sleep timer ended — playback paused.</string>
+    <string name="setting_resume_channel">Resume Last Channel</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="setting_remote_guide">Remote Guide</string>
+    <string name="remote_guide_message">D-pad — Move focus (on Home row: change channel)\nOK / Center — Open the selected item\nCH+ / CH− — Next / previous channel\n0–9 — Type a channel number (OK = jump, Back = correct)\nBack — Exit fullscreen / go back\nPlay / Pause — Pause or resume playback</string>
+</resources>

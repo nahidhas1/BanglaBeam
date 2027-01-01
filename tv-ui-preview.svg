@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0D1117"/>
+      <stop offset="1" stop-color="#0A0E14"/>
+    </linearGradient>
+    <linearGradient id="player" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#123047"/>
+      <stop offset="1" stop-color="#0B1A28"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="720" fill="url(#bg)"/>
+
+  <!-- ================= LEFT SIDEBAR ================= -->
+  <rect x="0" y="0" width="220" height="720" fill="#10151D"/>
+  <rect x="0" y="0" width="220" height="720" fill="none" stroke="#1C2431"/>
+
+  <!-- Logo -->
+  <circle cx="34" cy="44" r="14" fill="#00E5FF"/>
+  <path d="M30 37 L42 44 L30 51 Z" fill="#0D1117"/>
+  <text x="58" y="51" fill="#FFFFFF" font-size="22" font-weight="bold">BanglaBeam</text>
+  <rect x="24" y="76" width="172" height="1" fill="#1C2431"/>
+
+  <!-- Nav: Home (selected) -->
+  <rect x="12" y="100" width="196" height="52" rx="10" fill="#13232F" stroke="#00E5FF" stroke-width="1.5"/>
+  <rect x="12" y="100" width="4" height="52" rx="2" fill="#00E5FF" filter="url(#glow)"/>
+  <g fill="#00E5FF">
+    <path d="M34 118 L46 118 L46 138 L34 138 Z" fill="none" stroke="#00E5FF" stroke-width="2"/>
+    <path d="M31 119 L40 111 L49 119" fill="none" stroke="#00E5FF" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <text x="60" y="133" fill="#00E5FF" font-size="18" font-weight="bold">Home</text>
+
+  <!-- Nav: Live TV -->
+  <g fill="none" stroke="#B7C2D0" stroke-width="2">
+    <rect x="32" y="180" width="28" height="20" rx="3"/>
+    <path d="M39 175 L46 182 M53 175 L46 182" stroke-linecap="round"/>
+  </g>
+  <text x="60" y="197" fill="#B7C2D0" font-size="18">Live TV</text>
+
+  <!-- Nav: Categories -->
+  <g fill="#B7C2D0">
+    <rect x="32" y="240" width="11" height="11" rx="2"/>
+    <rect x="47" y="240" width="11" height="11" rx="2"/>
+    <rect x="32" y="255" width="11" height="11" rx="2"/>
+    <rect x="47" y="255" width="11" height="11" rx="2"/>
+  </g>
+  <text x="60" y="261" fill="#B7C2D0" font-size="18">Categories</text>
+
+  <!-- Nav: Favourite -->
+  <path d="M40 318 c-4 -6 -12 -5 -13 2 c-1 6 7 11 13 16 c6 -5 14 -10 13 -16 c-1 -7 -9 -8 -13 -2 z" fill="none" stroke="#B7C2D0" stroke-width="2"/>
+  <text x="60" y="335" fill="#B7C2D0" font-size="18">Favourite</text>
+
+  <!-- Nav: Settings -->
+  <g fill="none" stroke="#B7C2D0" stroke-width="2">
+    <circle cx="41" cy="392" r="6"/>
+    <circle cx="41" cy="392" r="12"/>
+  </g>
+  <text x="60" y="398" fill="#B7C2D0" font-size="18">Settings</text>
+
+  <!-- Sidebar footer -->
+  <text x="24" y="690" fill="#5A6675" font-size="13">v1.0.0</text>
+
+  <!-- ================= PLAYER ================= -->
+  <rect x="244" y="24" width="780" height="439" rx="12" fill="url(#player)" stroke="#1C2431"/>
+
+  <!-- fake broadcast content -->
+  <g opacity="0.85">
+    <rect x="244" y="24" width="780" height="439" rx="12" fill="#0E2233"/>
+    <circle cx="634" cy="190" r="58" fill="#1B3E58"/>
+    <circle cx="634" cy="168" r="22" fill="#2C5876"/>
+    <path d="M596 240 q38 -34 76 0" fill="#2C5876"/>
+    <rect x="380" y="330" width="508" height="26" rx="4" fill="#0A1826" opacity="0.8"/>
+    <text x="392" y="349" fill="#E8EEF5" font-size="16" font-weight="bold">সরাসরি সংবাদ — জাতীয় সংসদে বিশেষ অধিবেশন</text>
+    <rect x="380" y="364" width="508" height="3" fill="#243B4F"/>
+    <rect x="380" y="364" width="210" height="3" fill="#00E5FF"/>
+  </g>
+
+  <!-- LIVE badge -->
+  <rect x="264" y="44" width="74" height="30" rx="6" fill="#E01B2E"/>
+  <circle cx="282" cy="59" r="5" fill="#FFFFFF"/>
+  <text x="294" y="65" fill="#FFFFFF" font-size="15" font-weight="bold">LIVE</text>
+
+  <!-- channel name top-right -->
+  <rect x="838" y="44" width="166" height="30" rx="6" fill="#000000" opacity="0.55"/>
+  <text x="921" y="64" fill="#FFFFFF" font-size="15" text-anchor="middle">Beam News HD</text>
+
+  <!-- player control bar -->
+  <rect x="264" y="398" width="740" height="46" rx="10" fill="#000000" opacity="0.62"/>
+  <g fill="#FFFFFF">
+    <path d="M284 412 L284 432 L300 422 Z"/>
+    <rect x="316" y="412" width="5" height="20" rx="1"/>
+    <rect x="325" y="412" width="5" height="20" rx="1"/>
+  </g>
+  <text x="346" y="427" fill="#DCE5EE" font-size="14">18:42</text>
+  <!-- seek bar -->
+  <rect x="400" y="419" width="440" height="6" rx="3" fill="#3A4654"/>
+  <rect x="400" y="419" width="290" height="6" rx="3" fill="#00E5FF"/>
+  <circle cx="690" cy="422" r="7" fill="#FFFFFF"/>
+  <text x="852" y="427" fill="#DCE5EE" font-size="14">-12:05</text>
+  <!-- volume -->
+  <path d="M922 417 h8 l10 -8 v22 l-10 -8 h-8 z" fill="#FFFFFF"/>
+  <path d="M946 414 q6 8 0 16" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <!-- fullscreen -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round">
+    <path d="M974 414 v-4 h6 M996 414 v-4 h-6 M974 430 v4 h6 M996 430 v4 h-6"/>
+  </g>
+
+  <!-- ================= CHANNELS HEADER ================= -->
+  <text x="244" y="510" fill="#FFFFFF" font-size="24" font-weight="bold">Channels</text>
+
+  <!-- search icon -->
+  <g transform="translate(840,490)" stroke="#FFFFFF" stroke-width="2" fill="none">
+    <circle cx="9" cy="9" r="7"/>
+    <path d="M14 14 L21 21" stroke-linecap="round"/>
+  </g>
+
+  <!-- See All -->
+  <text x="890" y="510" fill="#00E5FF" font-size="17" font-weight="bold">See All</text>
+
+  <!-- arrows -->
+  <g stroke="#00E5FF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1000 496 l-9 9 l9 9"/>
+  </g>
+  <circle cx="1018" cy="505" r="16" fill="#13232F" stroke="#00E5FF" stroke-width="1.5"/>
+  <g stroke="#00E5FF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1013 499 l7 6 l-7 6"/>
+  </g>
+
+  <!-- ================= CHANNEL ROW ================= -->
+  <!-- card 1 (focused) -->
+  <g>
+    <rect x="244" y="532" width="180" height="128" rx="10" fill="#161B22" stroke="#00E5FF" stroke-width="3" filter="url(#glow)"/>
+    <rect x="244" y="532" width="180" height="101" rx="10" fill="#1E3A52"/>
+    <text x="334" y="590" fill="#FFFFFF" font-size="17" font-weight="bold" text-anchor="middle">Beam News</text>
+    <circle cx="258" cy="546" r="5" fill="#E01B2E"/>
+    <text x="268" y="551" fill="#FFFFFF" font-size="11" font-weight="bold">LIVE</text>
+    <text x="256" y="651" fill="#E8EEF5" font-size="14">Beam News HD</text>
+  </g>
+
+  <!-- card 2 -->
+  <g>
+    <rect x="440" y="532" width="180" height="128" rx="10" fill="#161B22" stroke="#232B36"/>
+    <rect x="440" y="532" width="180" height="101" rx="10" fill="#33264A"/>
+    <text x="530" y="590" fill="#FFFFFF" font-size="17" font-weight="bold" text-anchor="middle">Entertainment</text>
+    <circle cx="454" cy="546" r="5" fill="#E01B2E"/>
+    <text x="464" y="551" fill="#FFFFFF" font-size="11" font-weight="bold">LIVE</text>
+    <text x="452" y="651" fill="#E8EEF5" font-size="14">Beam Entertainment</text>
+  </g>
+
+  <!-- card 3 -->
+  <g>
+    <rect x="636" y="532" width="180" height="128" rx="10" fill="#161B22" stroke="#232B36"/>
+    <rect x="636" y="532" width="180" height="101" rx="10" fill="#1B4636"/>
+    <text x="726" y="590" fill="#FFFFFF" font-size="17" font-weight="bold" text-anchor="middle">Sports</text>
+    <circle cx="650" cy="546" r="5" fill="#E01B2E"/>
+    <text x="660" y="551" fill="#FFFFFF" font-size="11" font-weight="bold">LIVE</text>
+    <text x="648" y="651" fill="#E8EEF5" font-size="14">Beam Sports</text>
+  </g>
+
+  <!-- card 4 -->
+  <g>
+    <rect x="832" y="532" width="180" height="128" rx="10" fill="#161B22" stroke="#232B36"/>
+    <rect x="832" y="532" width="180" height="101" rx="10" fill="#4A2E1B"/>
+    <text x="922" y="590" fill="#FFFFFF" font-size="17" font-weight="bold" text-anchor="middle">Movies</text>
+    <circle cx="846" cy="546" r="5" fill="#E01B2E"/>
+    <text x="856" y="551" fill="#FFFFFF" font-size="11" font-weight="bold">LIVE</text>
+    <text x="844" y="651" fill="#E8EEF5" font-size="14">Beam Movies</text>
+  </g>
+
+  <!-- card 5 (partial) -->
+  <g>
+    <rect x="1028" y="532" width="180" height="128" rx="10" fill="#161B22" stroke="#232B36"/>
+    <rect x="1028" y="532" width="180" height="101" rx="10" fill="#4A1B30"/>
+    <text x="1118" y="590" fill="#FFFFFF" font-size="17" font-weight="bold" text-anchor="middle">Kids</text>
+    <circle cx="1042" cy="546" r="5" fill="#E01B2E"/>
+    <text x="1052" y="551" fill="#FFFFFF" font-size="11" font-weight="bold">LIVE</text>
+    <text x="1040" y="651" fill="#E8EEF5" font-size="14">Beam Kids</text>
+  </g>
+
+  <!-- ================= NUMBER OVERLAY (remote hint) ================= -->
+  <g opacity="0.96">
+    <rect x="1076" y="24" width="148" height="70" rx="10" fill="#000000" opacity="0.7" stroke="#00E5FF"/>
+    <text x="1150" y="54" fill="#00E5FF" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="4">_ _ _</text>
+    <text x="1150" y="78" fill="#8A97A6" font-size="12" text-anchor="middle">CH number · OK = jump</text>
+  </g>
+
+  <!-- focus hint -->
+  <text x="1150" y="700" fill="#5A6675" font-size="13" text-anchor="middle">D-pad · CH± · 0-9 keys supported</text>
+</svg>

@@ -1,0 +1,21 @@
+{
+  "app": {
+    "enabled": true,
+    "message": "BanglaBeam এখন সাময়িকভাবে বন্ধ আছে। অনুগ্রহ করে পরে চেষ্টা করুন।",
+    "minVersionCode": 1,
+    "latestVersionCode": 1,
+    "latestVersionName": "1.0.0",
+    "forceUpdate": false,
+    "updateUrl": "https://github.com/nahidhas1/BanglaBeam/releases/latest",
+    "updateMessage": "BanglaBeam-এর নতুন ভার্সন উপলব্ধ। অনুগ্রহ করে আপডেট করুন।"
+  },
+  "notice": {
+    "enabled": false,
+    "title": "BanglaBeam-এ স্বাগতম!",
+    "message": "এটি আপনার রিমোট নোটিশ কার্ড। docs/config.json থেকে যেকোনো সময় পরিবর্তন করতে পারবেন।",
+    "imageUrl": ""
+  },
+  "urls": {
+    "channels": "https://nahidhas1.github.io/BanglaBeam/channels.json"
+  }
+}

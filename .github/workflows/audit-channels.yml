@@ -1,0 +1,37 @@
+name: Audit channel status
+
+# Keeps docs/status.json (the list of dead/offline channel IDs the app dims
+# and skips during auto-advance) up to date without any manual work or APK update.
+on:
+  schedule:
+    - cron: '17 */6 * * *'   # every 6 hours
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: audit-channels
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Audit all stream URLs
+        run: python3 scripts/audit_channels.py
+
+      - name: Publish status.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/status.json
+          if git diff --cached --quiet; then
+            echo "status.json unchanged"
+            exit 0
+          fi
+          git commit -m "chore: update channel status [skip ci]"
+          git push

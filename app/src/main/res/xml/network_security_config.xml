@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Config, channels, logos and update checks are HTTPS-only.
+         Cleartext is whitelisted solely for the HTTP-only live stream hosts below. -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">103.175.73.12</domain>
+        <domain includeSubdomains="false">103.190.133.68</domain>
+        <domain includeSubdomains="false">162.250.201.58</domain>
+        <domain includeSubdomains="false">176.65.153.40</domain>
+        <domain includeSubdomains="false">212.102.38.45</domain>
+        <domain includeSubdomains="false">27.124.71.27</domain>
+        <domain includeSubdomains="false">38.96.178.205</domain>
+        <domain includeSubdomains="false">85.237.89.160</domain>
+        <domain includeSubdomains="false">85.237.89.70</domain>
+        <domain includeSubdomains="false">88.212.15.50</domain>
+        <domain includeSubdomains="false">88.212.7.14</domain>
+        <domain includeSubdomains="false">alvetv.com</domain>
+        <domain includeSubdomains="false">amdlive-ch01.ctnd.com.edgesuite.net</domain>
+        <domain includeSubdomains="false">app24.jagobd.com.bd</domain>
+        <domain includeSubdomains="false">bosstv.click</domain>
+        <domain includeSubdomains="false">dvltv.cc</domain>
+        <domain includeSubdomains="false">edge02.cdn.omxx.net</domain>
+        <domain includeSubdomains="false">filex.me</domain>
+        <domain includeSubdomains="false">live-stream.amarbanglatv.in</domain>
+        <domain includeSubdomains="false">live.balajibroadband.com</domain>
+        <domain includeSubdomains="false">maxotts.maxdigitaltv.com</domain>
+        <domain includeSubdomains="false">ptuf.ridsys.in</domain>
+        <domain includeSubdomains="false">server.zillarbarta.com</domain>
+        <domain includeSubdomains="false">sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw</domain>
+        <domain includeSubdomains="false">t365.in</domain>
+        <domain includeSubdomains="false">tjszdhm3.tvclub.xyz</domain>
+        <domain includeSubdomains="false">vg-zeefta.akamaized.net</domain>
+    </domain-config>
+</network-security-config>

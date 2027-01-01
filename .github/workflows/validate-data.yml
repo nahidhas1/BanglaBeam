@@ -1,0 +1,38 @@
+name: Validate runtime data
+
+# Data-only commits skip the APK build; validate them separately so a bad
+# channel, HTTP host or version mismatch never reaches GitHub Pages.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'docs/config.json'
+      - 'docs/channels.json'
+      - 'docs/status.json'
+      - 'docs/index.html'
+      - 'app/build.gradle.kts'
+      - 'app/src/main/res/xml/network_security_config.xml'
+      - 'scripts/validate_data.py'
+  pull_request:
+    paths:
+      - 'docs/config.json'
+      - 'docs/channels.json'
+      - 'docs/status.json'
+      - 'docs/index.html'
+      - 'app/build.gradle.kts'
+      - 'app/src/main/res/xml/network_security_config.xml'
+      - 'scripts/validate_data.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate data files & version sync
+        run: python3 scripts/validate_data.py

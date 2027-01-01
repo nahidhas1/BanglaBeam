@@ -1,0 +1,124 @@
+package com.banglabeam.tv.ui
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+import coil.dispose
+import coil.load
+import com.banglabeam.tv.R
+import com.banglabeam.tv.data.Channel
+
+/**
+ * Adapter for the TV channel row / grid. Larger cards than the phone
+ * [ChannelAdapter], with D-pad focus handled by the framework
+ * (each card is focusable, background switches via bg_tv_card_selector).
+ */
+class TvChannelAdapter(
+    private val onChannelClick: (Channel) -> Unit
+) : ListAdapter<ChannelRow, TvChannelAdapter.VH>(ChannelRowDiff) {
+
+    private var source: List<Channel> = emptyList()
+    private var playingChannelId: String? = null
+    private var favouriteIds: Set<String> = emptySet()
+    private var deadIds: Set<String> = emptySet()
+
+    fun submit(
+        channels: List<Channel>,
+        playingId: String?,
+        favourites: Set<String>,
+        deadIds: Set<String> = emptySet()
+    ) {
+        source = channels
+        playingChannelId = playingId
+        favouriteIds = favourites
+        this.deadIds = deadIds
+        submitRows()
+    }
+
+    private fun submitRows() {
+        submitList(
+            source.map { ch ->
+                ChannelRow(
+                    channel = ch,
+                    isPlaying = ch.id == playingChannelId,
+                    isFavourite = favouriteIds.contains(ch.id),
+                    isOffline = deadIds.contains(ch.id)
+                )
+            }
+        )
+    }
+
+    fun updatePlaying(channelId: String?) {
+        if (playingChannelId == channelId) return
+        playingChannelId = channelId
+        submitRows()
+    }
+
+    fun updateFavourites(favourites: Set<String>) {
+        favouriteIds = favourites
+        submitRows()
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.item_tv_channel, parent, false)
+        return VH(view)
+    }
+
+    override fun onBindViewHolder(holder: VH, position: Int) {
+        val row = getItem(position)
+        val ch = row.channel
+        val ctx = holder.itemView.context
+
+        // Offline channels stay visible but are dimmed with a clear badge.
+        holder.imgLogo.alpha = if (row.isOffline) 0.45f else 1f
+        holder.tvName.alpha = if (row.isOffline) 0.55f else 1f
+        holder.tvOfflineBadge.visibility = if (row.isOffline) View.VISIBLE else View.GONE
+        holder.tvPlayingBadge.visibility = if (row.isPlaying) View.VISIBLE else View.GONE
+
+        // Selected state drives the purple focus border (bg_tv_card_selector).
+        holder.cardRoot.isSelected = row.isPlaying
+
+        holder.tvName.text = ch.name
+        holder.tvName.setTextColor(
+            ContextCompat.getColor(
+                ctx,
+                if (row.isPlaying) R.color.accent_cyan else R.color.channel_name
+            )
+        )
+
+        holder.imgFavBadge.visibility = if (row.isFavourite) View.VISIBLE else View.GONE
+
+        if (ch.logo.isNotBlank()) {
+            holder.imgLogo.load(ch.logo) {
+                crossfade(true)
+                placeholder(R.drawable.ic_tv_placeholder)
+                error(R.drawable.ic_tv_placeholder)
+            }
+        } else {
+            holder.imgLogo.dispose()
+            holder.imgLogo.setImageResource(R.drawable.ic_tv_placeholder)
+        }
+
+        holder.cardRoot.setOnClickListener { onChannelClick(ch) }
+        holder.cardRoot.setOnLongClickListener {
+            onChannelClick(ch)
+            true
+        }
+    }
+
+    class VH(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val cardRoot: LinearLayout = itemView.findViewById(R.id.tvCardRoot)
+        val imgLogo: ImageView = itemView.findViewById(R.id.imgTvChannelLogo)
+        val imgFavBadge: ImageView = itemView.findViewById(R.id.imgTvFavBadge)
+        val tvOfflineBadge: TextView = itemView.findViewById(R.id.tvTvOfflineBadge)
+        val tvPlayingBadge: TextView = itemView.findViewById(R.id.tvTvPlayingBadge)
+        val tvName: TextView = itemView.findViewById(R.id.tvTvChannelName)
+    }
+}

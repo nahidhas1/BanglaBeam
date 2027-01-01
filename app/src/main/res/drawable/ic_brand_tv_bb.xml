@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="42dp"
+    android:height="36dp"
+    android:viewportWidth="64"
+    android:viewportHeight="56">
+
+    <!-- Minimalist V-antennas -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M23,5 L32,13 L41,5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.2">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="41"
+                android:endY="13"
+                android:startX="23"
+                android:startY="5"
+                android:type="linear">
+                <item android:color="#00E5A0" android:offset="0" />
+                <item android:color="#00E0FF" android:offset="0.5" />
+                <item android:color="#FF4D94" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Rounded TV screen frame -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M13,13 L51,13 A9,9 0 0,1 60,22 L60,42 A9,9 0 0,1 51,51 L13,51 A9,9 0 0,1 4,42 L4,22 A9,9 0 0,1 13,13 Z"
+        android:strokeWidth="3.8">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="60"
+                android:endY="51"
+                android:startX="4"
+                android:startY="13"
+                android:type="linear">
+                <item android:color="#00E5A0" android:offset="0" />
+                <item android:color="#00E0FF" android:offset="0.33" />
+                <item android:color="#FF4D94" android:offset="0.68" />
+                <item android:color="#FF8A00" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Geometric BB monogram inside the TV screen -->
+    <path
+        android:fillType="evenOdd"
+        android:pathData="M14.6,21.5 L23.6,21.5 C28.0,21.5 29.8,23.6 29.8,26.5 C29.8,29.0 28.3,30.8 26.0,31.5 C28.7,32.2 30.4,34.2 30.4,37.2 C30.4,40.4 28.2,42.5 23.8,42.5 L14.6,42.5 Z M18.8,24.8 L23.2,24.8 C25.0,24.8 26.0,25.7 26.0,27.3 C26.0,28.9 25.0,29.8 23.2,29.8 L18.8,29.8 Z M18.8,33.4 L23.6,33.4 C25.6,33.4 26.6,34.5 26.6,36.3 C26.6,38.1 25.6,39.2 23.6,39.2 L18.8,39.2 Z M33.6,21.5 L42.6,21.5 C47.0,21.5 48.8,23.6 48.8,26.5 C48.8,29.0 47.3,30.8 45.0,31.5 C47.7,32.2 49.4,34.2 49.4,37.2 C49.4,40.4 47.2,42.5 42.8,42.5 L33.6,42.5 Z M37.8,24.8 L42.2,24.8 C44.0,24.8 45.0,25.7 45.0,27.3 C45.0,28.9 44.0,29.8 42.2,29.8 L37.8,29.8 Z M37.8,33.4 L42.6,33.4 C44.6,33.4 45.6,34.5 45.6,36.3 C45.6,38.1 44.6,39.2 42.6,39.2 L37.8,39.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="50"
+                android:endY="43"
+                android:startX="14"
+                android:startY="21"
+                android:type="linear">
+                <item android:color="#00E5A0" android:offset="0" />
+                <item android:color="#00E0FF" android:offset="0.33" />
+                <item android:color="#FF4D94" android:offset="0.68" />
+                <item android:color="#FF8A00" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+</vector>
