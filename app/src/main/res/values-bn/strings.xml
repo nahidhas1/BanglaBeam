@@ -91,7 +91,17 @@
     <string name="tv_categories">ক্যাটাগরি</string>
     <string name="tv_favourite">পছন্দের</string>
     <string name="tv_settings">সেটিংস</string>
+    <string name="tv_about">সম্পর্কে</string>
     <string name="tv_channels">চ্যানেল</string>
+    <string name="tv_popular_channels">জনপ্রিয় চ্যানেল</string>
+    <string name="tv_entertainment">বিনোদন</string>
+    <string name="tv_fav_action">পছন্দের</string>
+    <string name="tv_all_info_hint">পূর্ণ স্ক্রিনে প্লেয়ারে OK চাপুন  •  পছন্দের করতে OK চেপে ধরুন</string>
+    <string name="tv_my_favourites">আমার পছন্দের</string>
+    <string name="tv_live_now">লাইভ এখন</string>
+    <string name="tv_live_now_pill">লাইভ এখন</string>
+    <string name="tv_live_label">লাইভ</string>
+    <string name="tv_paused">বিরতি</string>
     <string name="tv_see_all">সব দেখুন</string>
     <string name="tv_channel_number">চ্যানেল %1$d</string>
     <string name="tv_enter_channel">চ্যানেল নম্বর লিখুন</string>

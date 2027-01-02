@@ -53,6 +53,7 @@ import androidx.media3.ui.PlayerView
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import coil.dispose
 import coil.load
 import com.banglabeam.tv.AppConfig
 import com.banglabeam.tv.BuildConfig
@@ -88,18 +89,36 @@ class TvMainActivity : AppCompatActivity() {
     private lateinit var repository: RemoteRepository
 
     // Views
+    private lateinit var tvRoot: ConstraintLayout
+    private lateinit var tvHeaderDivider: View
     private lateinit var sidebar: LinearLayout
     private lateinit var tvContent: ConstraintLayout
     private lateinit var navHome: LinearLayout
     private lateinit var navLiveTv: LinearLayout
     private lateinit var navCategories: LinearLayout
     private lateinit var navFavourite: LinearLayout
+    private lateinit var navSearch: LinearLayout
     private lateinit var navSettings: LinearLayout
+    private lateinit var navAbout: LinearLayout
     private lateinit var tvRailClock: TextView
     private lateinit var tvRailVersion: TextView
+    private lateinit var tvHeader: LinearLayout
+    private lateinit var btnHeaderBack: ImageButton
+    private lateinit var imgTopBrand: ImageView
+    private lateinit var tvHeaderTitle: TextView
+    private lateinit var tvCategoriesTitle: TextView
 
     private lateinit var playerContainer: FrameLayout
     private lateinit var playerView: PlayerView
+    private lateinit var heroInfo: LinearLayout
+    private lateinit var heroScrim: View
+    private lateinit var heroScrimLeft: View
+    private lateinit var heroDotsContainer: LinearLayout
+    private lateinit var heroDots: List<View>
+    private lateinit var imgHeroLogo: ImageView
+    private lateinit var tvHeroName: TextView
+    private lateinit var tvHeroLive: TextView
+    private lateinit var overlayTopBar: LinearLayout
     private lateinit var bufferingBar: ProgressBar
     private lateinit var errorContainer: LinearLayout
     private lateinit var tvPlayerError: TextView
@@ -116,8 +135,10 @@ class TvMainActivity : AppCompatActivity() {
     private lateinit var btnPlayerAspect: ImageButton
     private lateinit var btnPlayerCaptions: ImageButton
     private lateinit var btnPlayPause: ImageButton
+    private lateinit var btnBottomPlayPause: ImageButton
     private lateinit var btnMute: ImageButton
     private lateinit var playerSeekBar: SeekBar
+    private lateinit var playerLiveDot: View
     private lateinit var tvPlayerTime: TextView
     private lateinit var btnFullscreen: ImageButton
 
@@ -129,11 +150,31 @@ class TvMainActivity : AppCompatActivity() {
     private lateinit var rvCategories: RecyclerView
     private lateinit var channelRowContainer: FrameLayout
     private lateinit var rvChannels: RecyclerView
-    private lateinit var btnRowPrev: ImageButton
-    private lateinit var btnRowNext: ImageButton
     private lateinit var tvEmptyState: TextView
     private lateinit var channelLoadingBar: ProgressBar
     private lateinit var settingsPanel: ScrollView
+    private lateinit var settingsLeftCol: LinearLayout
+
+    // Favourites mini now-playing card
+    private lateinit var favNowPlaying: LinearLayout
+    private lateinit var tvFavMiniLogo: ImageView
+    private lateinit var tvFavMiniName: TextView
+    private lateinit var tvFavMiniDot: View
+    private lateinit var tvFavMiniLive: TextView
+    private lateinit var btnFavMiniPlay: ImageButton
+    private lateinit var tvFavMiniSeek: SeekBar
+
+    // Bottom pill toast (matching TV reference design)
+    private lateinit var toastPill: LinearLayout
+    private lateinit var imgToastIcon: ImageView
+    private lateinit var tvToastText: TextView
+    private val hideToastRunnable = Runnable {
+        if (::toastPill.isInitialized) {
+            toastPill.animate().alpha(0f).setDuration(180L).withEndAction {
+                toastPill.visibility = View.GONE
+            }.start()
+        }
+    }
 
     // Settings views
     private lateinit var tvQualityValue: TextView
@@ -168,13 +209,16 @@ class TvMainActivity : AppCompatActivity() {
     private var player: Player? = null
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private lateinit var channelAdapter: TvChannelAdapter
-    private lateinit var categoryAdapter: CategoryAdapter
+    private lateinit var channelListAdapter: ChannelListAdapter
+    private lateinit var categoryAdapter: TvCategoryTileAdapter
 
     // State
     private var remoteConfig = RemoteAppConfig()
     private var allChannels: List<Channel> = emptyList()
     private var categories: List<String> = listOf(AppConfig.CATEGORY_ALL)
     private var selectedCategory: String = AppConfig.CATEGORY_ALL
+    private var userForcedAspectFit: Boolean = false
+    private var allChannelsFilter: String = AppConfig.CATEGORY_ALL
     private var currentTab: TvTab = TvTab.HOME
     private var currentChannel: Channel? = null
     private var isMuted: Boolean = false
@@ -211,19 +255,22 @@ class TvMainActivity : AppCompatActivity() {
 
     private var resizeListener: ViewTreeObserver.OnGlobalLayoutListener? = null
 
+    private val clockFormat by lazy { SimpleDateFormat("HH:mm", Locale.getDefault()) }
+
     private val mainHandler = Handler(Looper.getMainLooper())
     private val hideOverlayRunnable = Runnable {
-        if (playerOverlay.findFocus() != null) {
-            scheduleOverlayAutoHide()
-        } else {
-            setOverlayVisible(false)
+        // In All Channels split view keep the slim bottom bar visible (matching mockup).
+        if (!isFullscreen && currentTab == TvTab.LIVE_TV) {
+            overlayTopBar.visibility = View.GONE
+            return@Runnable
         }
+        if (errorMode != ErrorMode.NONE || player?.isPlaying != true) return@Runnable
+        setOverlayVisible(false)
     }
     private val clockRunnable = object : Runnable {
         override fun run() {
             if (::tvRailClock.isInitialized) {
-                tvRailClock.text =
-                    SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+                tvRailClock.text = clockFormat.format(Date())
             }
             mainHandler.postDelayed(this, 30_000L)
         }
@@ -263,12 +310,12 @@ class TvMainActivity : AppCompatActivity() {
                 Player.STATE_BUFFERING -> {
                     bufferingBar.visibility = View.VISIBLE
                     setErrorMode(ErrorMode.NONE)
-                    btnPlayPause.visibility = View.VISIBLE
+                    setPlayPauseVisible(true)
                 }
                 Player.STATE_READY -> {
                     bufferingBar.visibility = View.GONE
                     setErrorMode(ErrorMode.NONE)
-                    btnPlayPause.visibility = View.VISIBLE
+                    setPlayPauseVisible(true)
                     retryAttempts = 0
                     consecutiveAutoAdvances = 0
                     val playing = currentChannel
@@ -277,21 +324,34 @@ class TvMainActivity : AppCompatActivity() {
                         if (hadLocalMark) prefs.clearDead(playing.id)
                         val hadServerMark = serverOfflineIds.contains(playing.id)
                         if (hadServerMark) serverOfflineIds = serverOfflineIds - playing.id
-                        if (hadLocalMark || hadServerMark) renderCurrentTab()
+                        if (hadLocalMark || hadServerMark) {
+                            refreshAdaptersDeadState()
+                        }
                     }
+                    updateLiveStatusBadges()
                     updateSeekBarProgress()
                     updatePlayPauseIcon()
                 }
                 Player.STATE_ENDED -> {
                     bufferingBar.visibility = View.GONE
+                    updateLiveStatusBadges()
                     updatePlayPauseIcon()
                 }
-                Player.STATE_IDLE -> bufferingBar.visibility = View.GONE
+                Player.STATE_IDLE -> {
+                    bufferingBar.visibility = View.GONE
+                    updateLiveStatusBadges()
+                }
             }
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             updatePlayPauseIcon()
+            updateLiveStatusBadges()
+            if (isPlaying && isOverlayVisible) {
+                scheduleOverlayAutoHide()
+            } else if (!isPlaying) {
+                mainHandler.removeCallbacks(hideOverlayRunnable)
+            }
         }
 
         override fun onPlayerError(error: PlaybackException) {
@@ -308,6 +368,8 @@ class TvMainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         prefs = PrefsManager(this)
         repository = RemoteRepository(this, prefs)
+        userForcedAspectFit = getSharedPreferences(TV_UI_PREFS, MODE_PRIVATE)
+            .getBoolean(KEY_TV_FORCED_FIT, false)
 
         // TV is always landscape.
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -364,253 +426,249 @@ class TvMainActivity : AppCompatActivity() {
      *  - Fullscreen: player centered using the whole content area.
      */
     private fun applyTvLayout() {
+        // Re-constrain top bar / sidebar / content on the root ConstraintLayout.
+        val rootCs = ConstraintSet()
+        rootCs.clone(tvRoot)
+        val showHeader = !isFullscreen
+        val showSidebar = !isFullscreen &&
+            (currentTab == TvTab.HOME || currentTab == TvTab.FAVOURITE || currentTab == TvTab.SETTINGS)
+        tvHeader.visibility = if (showHeader) View.VISIBLE else View.GONE
+        tvHeaderDivider.visibility = if (showHeader) View.VISIBLE else View.GONE
+        sidebar.visibility = if (showSidebar) View.VISIBLE else View.GONE
+        rootCs.setVisibility(R.id.tvHeader, if (showHeader) View.VISIBLE else View.GONE)
+        rootCs.setVisibility(R.id.tvHeaderDivider, if (showHeader) View.VISIBLE else View.GONE)
+        rootCs.setVisibility(R.id.tvSidebar, if (showSidebar) View.VISIBLE else View.GONE)
+        rootCs.clear(R.id.tvContent, ConstraintSet.START)
+        rootCs.clear(R.id.tvContent, ConstraintSet.TOP)
+        if (showSidebar) {
+            rootCs.connect(R.id.tvContent, ConstraintSet.START, R.id.tvSidebar, ConstraintSet.END)
+        } else {
+            rootCs.connect(R.id.tvContent, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START)
+        }
+        if (showHeader) {
+            rootCs.connect(R.id.tvContent, ConstraintSet.TOP, R.id.tvHeaderDivider, ConstraintSet.BOTTOM)
+        } else {
+            rootCs.connect(R.id.tvContent, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP)
+        }
+        rootCs.applyTo(tvRoot)
+
+        tvContent.setPadding(
+            if (isFullscreen) 0 else dp(18),
+            if (isFullscreen) 0 else dp(12),
+            if (isFullscreen) 0 else dp(18),
+            if (isFullscreen) 0 else dp(12)
+        )
+
         val cs = ConstraintSet()
         cs.clone(tvContent)
 
+        fun clearAll(id: Int) {
+            cs.clear(id, ConstraintSet.START)
+            cs.clear(id, ConstraintSet.END)
+            cs.clear(id, ConstraintSet.TOP)
+            cs.clear(id, ConstraintSet.BOTTOM)
+        }
+
+        applyPlayerResizeMode()
+
+        // Hide everything first; each branch reveals exactly what it needs.
+        cs.setVisibility(R.id.tvCategoriesTitle, View.GONE)
+        cs.setVisibility(R.id.tvPlayerContainer, View.GONE)
+        cs.setVisibility(R.id.tvChannelsHeader, View.GONE)
+        cs.setVisibility(R.id.rvTvCategories, View.GONE)
+        cs.setVisibility(R.id.tvChannelRowContainer, View.GONE)
+        cs.setVisibility(R.id.favNowPlaying, View.GONE)
+        cs.setVisibility(R.id.tvSettingsPanel, View.GONE)
+        cs.setDimensionRatio(R.id.tvPlayerContainer, null)
+
         if (isFullscreen) {
             cs.setVisibility(R.id.tvPlayerContainer, View.VISIBLE)
-            cs.setVisibility(R.id.rvTvCategories, View.GONE)
-            cs.setVisibility(R.id.tvChannelsHeader, View.GONE)
-            cs.setVisibility(R.id.tvChannelRowContainer, View.GONE)
-            cs.setVisibility(R.id.tvSettingsPanel, View.GONE)
-            cs.clear(R.id.tvPlayerContainer, ConstraintSet.START)
-            cs.clear(R.id.tvPlayerContainer, ConstraintSet.END)
-            cs.clear(R.id.tvPlayerContainer, ConstraintSet.TOP)
-            cs.clear(R.id.tvPlayerContainer, ConstraintSet.BOTTOM)
-            cs.connect(
-                R.id.tvPlayerContainer, ConstraintSet.START,
-                ConstraintSet.PARENT_ID, ConstraintSet.START
-            )
-            cs.connect(
-                R.id.tvPlayerContainer, ConstraintSet.END,
-                ConstraintSet.PARENT_ID, ConstraintSet.END
-            )
-            cs.connect(
-                R.id.tvPlayerContainer, ConstraintSet.TOP,
-                ConstraintSet.PARENT_ID, ConstraintSet.TOP
-            )
-            cs.connect(
-                R.id.tvPlayerContainer, ConstraintSet.BOTTOM,
-                ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM
-            )
-            cs.setHorizontalBias(R.id.tvPlayerContainer, 0.5f)
-            cs.setVerticalBias(R.id.tvPlayerContainer, 0.5f)
+            clearAll(R.id.tvPlayerContainer)
+            cs.connect(R.id.tvPlayerContainer, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START)
+            cs.connect(R.id.tvPlayerContainer, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+            cs.connect(R.id.tvPlayerContainer, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP)
+            cs.connect(R.id.tvPlayerContainer, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM)
             cs.constrainWidth(R.id.tvPlayerContainer, 0)
             cs.constrainHeight(R.id.tvPlayerContainer, 0)
-            cs.applyTo(tvContent)
-            applyPlayerAspectRatio()
-            return
-        }
-
-        val isHome = currentTab == TvTab.HOME
-        val isSettings = currentTab == TvTab.SETTINGS
-
-        if (isSettings) {
-            cs.setVisibility(R.id.tvPlayerContainer, View.GONE)
-            cs.setVisibility(R.id.rvTvCategories, View.GONE)
-            cs.setVisibility(R.id.tvChannelsHeader, View.GONE)
-            cs.setVisibility(R.id.tvChannelRowContainer, View.GONE)
-            cs.setVisibility(R.id.tvSettingsPanel, View.VISIBLE)
-            cs.clear(R.id.tvSettingsPanel, ConstraintSet.START)
-            cs.clear(R.id.tvSettingsPanel, ConstraintSet.END)
-            cs.clear(R.id.tvSettingsPanel, ConstraintSet.TOP)
-            cs.clear(R.id.tvSettingsPanel, ConstraintSet.BOTTOM)
-            cs.connect(
-                R.id.tvSettingsPanel, ConstraintSet.START,
-                ConstraintSet.PARENT_ID, ConstraintSet.START
-            )
-            cs.connect(
-                R.id.tvSettingsPanel, ConstraintSet.END,
-                ConstraintSet.PARENT_ID, ConstraintSet.END
-            )
-            cs.connect(
-                R.id.tvSettingsPanel, ConstraintSet.TOP,
-                ConstraintSet.PARENT_ID, ConstraintSet.TOP
-            )
-            cs.connect(
-                R.id.tvSettingsPanel, ConstraintSet.BOTTOM,
-                ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM
-            )
-            cs.constrainWidth(R.id.tvSettingsPanel, 0)
-            cs.constrainHeight(R.id.tvSettingsPanel, 0)
             cs.applyTo(tvContent)
             return
         }
 
-        cs.setVisibility(R.id.tvPlayerContainer, View.VISIBLE)
-        cs.setVisibility(R.id.tvChannelsHeader, View.VISIBLE)
-        cs.setVisibility(R.id.tvChannelRowContainer, View.VISIBLE)
-        cs.setVisibility(R.id.tvSettingsPanel, View.GONE)
+        when (currentTab) {
+            TvTab.SETTINGS -> {
+                cs.setVisibility(R.id.tvSettingsPanel, View.VISIBLE)
+                clearAll(R.id.tvSettingsPanel)
+                cs.connect(R.id.tvSettingsPanel, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START)
+                cs.connect(R.id.tvSettingsPanel, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+                cs.connect(R.id.tvSettingsPanel, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP)
+                cs.connect(R.id.tvSettingsPanel, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM)
+                cs.constrainWidth(R.id.tvSettingsPanel, 0)
+                cs.constrainHeight(R.id.tvSettingsPanel, 0)
+            }
 
-        if (isHome) {
-            cs.setVisibility(R.id.rvTvCategories, View.GONE)
+            TvTab.HOME -> {
+                cs.setVisibility(R.id.tvPlayerContainer, View.VISIBLE)
+                cs.setVisibility(R.id.tvChannelsHeader, View.VISIBLE)
+                cs.setVisibility(R.id.tvChannelRowContainer, View.VISIBLE)
 
-            cs.clear(R.id.tvPlayerContainer, ConstraintSet.START)
-            cs.clear(R.id.tvPlayerContainer, ConstraintSet.END)
-            cs.clear(R.id.tvPlayerContainer, ConstraintSet.TOP)
-            cs.clear(R.id.tvPlayerContainer, ConstraintSet.BOTTOM)
-            cs.connect(
-                R.id.tvPlayerContainer, ConstraintSet.TOP,
-                ConstraintSet.PARENT_ID, ConstraintSet.TOP
-            )
-            cs.connect(
-                R.id.tvPlayerContainer, ConstraintSet.START,
-                ConstraintSet.PARENT_ID, ConstraintSet.START
-            )
-            cs.connect(
-                R.id.tvPlayerContainer, ConstraintSet.END,
-                ConstraintSet.PARENT_ID, ConstraintSet.END
-            )
-            cs.setHorizontalBias(R.id.tvPlayerContainer, 0.5f)
-            cs.constrainWidth(R.id.tvPlayerContainer, 0)
-            cs.constrainHeight(R.id.tvPlayerContainer, 0)
+                clearAll(R.id.tvPlayerContainer)
+                cs.connect(R.id.tvPlayerContainer, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START)
+                cs.connect(R.id.tvPlayerContainer, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+                cs.connect(R.id.tvPlayerContainer, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP)
+                cs.constrainWidth(R.id.tvPlayerContainer, 0)
+                cs.constrainHeight(R.id.tvPlayerContainer, computeHomeHeroHeight())
 
-            cs.clear(R.id.tvChannelsHeader, ConstraintSet.TOP)
-            cs.clear(R.id.tvChannelsHeader, ConstraintSet.BOTTOM)
-            cs.clear(R.id.tvChannelsHeader, ConstraintSet.START)
-            cs.clear(R.id.tvChannelsHeader, ConstraintSet.END)
-            cs.connect(
-                R.id.tvChannelsHeader, ConstraintSet.TOP,
-                R.id.tvPlayerContainer, ConstraintSet.BOTTOM, dp(4)
-            )
-            cs.connect(
-                R.id.tvChannelsHeader, ConstraintSet.START,
-                ConstraintSet.PARENT_ID, ConstraintSet.START
-            )
-            cs.connect(
-                R.id.tvChannelsHeader, ConstraintSet.END,
-                ConstraintSet.PARENT_ID, ConstraintSet.END
-            )
-            cs.constrainWidth(R.id.tvChannelsHeader, 0)
-            cs.constrainHeight(R.id.tvChannelsHeader, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+                clearAll(R.id.tvChannelsHeader)
+                cs.connect(R.id.tvChannelsHeader, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START)
+                cs.connect(R.id.tvChannelsHeader, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+                cs.connect(R.id.tvChannelsHeader, ConstraintSet.TOP, R.id.tvPlayerContainer, ConstraintSet.BOTTOM, dp(8))
+                cs.constrainWidth(R.id.tvChannelsHeader, 0)
+                cs.constrainHeight(R.id.tvChannelsHeader, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
 
-            cs.clear(R.id.tvChannelRowContainer, ConstraintSet.TOP)
-            cs.clear(R.id.tvChannelRowContainer, ConstraintSet.BOTTOM)
-            cs.connect(
-                R.id.tvChannelRowContainer, ConstraintSet.TOP,
-                R.id.tvChannelsHeader, ConstraintSet.BOTTOM
-            )
-            cs.connect(
-                R.id.tvChannelRowContainer, ConstraintSet.BOTTOM,
-                ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM
-            )
-            cs.constrainHeight(R.id.tvChannelRowContainer, 0)
-        } else {
-            // Browse tabs: mini player pinned top-right, header on its left.
-            cs.clear(R.id.tvPlayerContainer, ConstraintSet.START)
-            cs.clear(R.id.tvPlayerContainer, ConstraintSet.BOTTOM)
-            cs.clear(R.id.tvPlayerContainer, ConstraintSet.TOP)
-            cs.clear(R.id.tvPlayerContainer, ConstraintSet.END)
-            cs.connect(
-                R.id.tvPlayerContainer, ConstraintSet.TOP,
-                ConstraintSet.PARENT_ID, ConstraintSet.TOP
-            )
-            cs.connect(
-                R.id.tvPlayerContainer, ConstraintSet.END,
-                ConstraintSet.PARENT_ID, ConstraintSet.END
-            )
-            cs.constrainWidth(R.id.tvPlayerContainer, dp(240))
-            cs.constrainHeight(R.id.tvPlayerContainer, dp(135))
+                clearAll(R.id.tvChannelRowContainer)
+                cs.connect(R.id.tvChannelRowContainer, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START)
+                cs.connect(R.id.tvChannelRowContainer, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+                cs.connect(R.id.tvChannelRowContainer, ConstraintSet.TOP, R.id.tvChannelsHeader, ConstraintSet.BOTTOM, dp(2))
+                cs.connect(R.id.tvChannelRowContainer, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM)
+                cs.constrainWidth(R.id.tvChannelRowContainer, 0)
+                cs.constrainHeight(R.id.tvChannelRowContainer, 0)
+            }
 
-            cs.clear(R.id.tvChannelsHeader, ConstraintSet.TOP)
-            cs.clear(R.id.tvChannelsHeader, ConstraintSet.BOTTOM)
-            cs.clear(R.id.tvChannelsHeader, ConstraintSet.START)
-            cs.clear(R.id.tvChannelsHeader, ConstraintSet.END)
-            cs.connect(
-                R.id.tvChannelsHeader, ConstraintSet.TOP,
-                R.id.tvPlayerContainer, ConstraintSet.TOP
-            )
-            cs.connect(
-                R.id.tvChannelsHeader, ConstraintSet.BOTTOM,
-                R.id.tvPlayerContainer, ConstraintSet.BOTTOM
-            )
-            cs.connect(
-                R.id.tvChannelsHeader, ConstraintSet.START,
-                ConstraintSet.PARENT_ID, ConstraintSet.START
-            )
-            cs.connect(
-                R.id.tvChannelsHeader, ConstraintSet.END,
-                R.id.tvPlayerContainer, ConstraintSet.START, dp(16)
-            )
-            cs.constrainWidth(R.id.tvChannelsHeader, 0)
-            cs.constrainHeight(R.id.tvChannelsHeader, 0)
+            TvTab.LIVE_TV -> {
+                // Full-width split view (no sidebar): channel list left, full-height live player right.
+                cs.setGuidelinePercent(R.id.tvSplitGuideline, 0.32f)
+                cs.setVisibility(R.id.tvChannelRowContainer, View.VISIBLE)
+                cs.setVisibility(R.id.tvPlayerContainer, View.VISIBLE)
 
-            cs.clear(R.id.tvChannelRowContainer, ConstraintSet.TOP)
-            cs.clear(R.id.tvChannelRowContainer, ConstraintSet.BOTTOM)
-            cs.connect(
-                R.id.tvChannelRowContainer, ConstraintSet.BOTTOM,
-                ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM
-            )
-            cs.constrainHeight(R.id.tvChannelRowContainer, 0)
+                clearAll(R.id.tvChannelRowContainer)
+                cs.connect(R.id.tvChannelRowContainer, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START)
+                cs.connect(R.id.tvChannelRowContainer, ConstraintSet.END, R.id.tvSplitGuideline, ConstraintSet.START)
+                cs.connect(R.id.tvChannelRowContainer, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP)
+                cs.connect(R.id.tvChannelRowContainer, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM)
+                cs.constrainWidth(R.id.tvChannelRowContainer, 0)
+                cs.constrainHeight(R.id.tvChannelRowContainer, 0)
 
-            if (currentTab == TvTab.CATEGORIES) {
+                clearAll(R.id.tvPlayerContainer)
+                cs.connect(R.id.tvPlayerContainer, ConstraintSet.START, R.id.tvSplitGuideline, ConstraintSet.START, dp(14))
+                cs.connect(R.id.tvPlayerContainer, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+                cs.connect(R.id.tvPlayerContainer, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP)
+                cs.connect(R.id.tvPlayerContainer, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM)
+                cs.constrainWidth(R.id.tvPlayerContainer, 0)
+                cs.constrainHeight(R.id.tvPlayerContainer, 0)
+            }
+
+            TvTab.CATEGORIES -> {
+                // Full-width (no sidebar): Categories heading + 3x3 grid + horizontal Popular Channels row.
+                cs.setVisibility(R.id.tvCategoriesTitle, View.VISIBLE)
                 cs.setVisibility(R.id.rvTvCategories, View.VISIBLE)
-                cs.clear(R.id.rvTvCategories, ConstraintSet.TOP)
-                cs.clear(R.id.rvTvCategories, ConstraintSet.START)
-                cs.clear(R.id.rvTvCategories, ConstraintSet.END)
-                cs.connect(
-                    R.id.rvTvCategories, ConstraintSet.TOP,
-                    R.id.tvPlayerContainer, ConstraintSet.BOTTOM, dp(8)
-                )
-                cs.connect(
-                    R.id.rvTvCategories, ConstraintSet.START,
-                    ConstraintSet.PARENT_ID, ConstraintSet.START
-                )
-                cs.connect(
-                    R.id.rvTvCategories, ConstraintSet.END,
-                    ConstraintSet.PARENT_ID, ConstraintSet.END
-                )
+                cs.setVisibility(R.id.tvChannelsHeader, View.VISIBLE)
+                cs.setVisibility(R.id.tvChannelRowContainer, View.VISIBLE)
+
+                val catCount = categories.count { it != AppConfig.CATEGORY_ALL }
+                val catRows = ((catCount + 2) / 3).coerceAtLeast(1)
+                val tilePitch = dp(86) // 76dp tile + 10dp vertical margin
+                val availH = if (tvContent.height > 0) tvContent.height else dp(488)
+                val reservedBelow = dp(30) + dp(8) + dp(10) + dp(34) + dp(138)
+                val maxTilesH = (availH - reservedBelow).coerceAtLeast(tilePitch)
+                val tilesH = (catRows * tilePitch).coerceAtMost(maxTilesH)
+
+                clearAll(R.id.tvCategoriesTitle)
+                cs.connect(R.id.tvCategoriesTitle, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START)
+                cs.connect(R.id.tvCategoriesTitle, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+                cs.connect(R.id.tvCategoriesTitle, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP)
+                cs.constrainWidth(R.id.tvCategoriesTitle, 0)
+                cs.constrainHeight(R.id.tvCategoriesTitle, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+
+                clearAll(R.id.rvTvCategories)
+                cs.connect(R.id.rvTvCategories, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START)
+                cs.connect(R.id.rvTvCategories, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+                cs.connect(R.id.rvTvCategories, ConstraintSet.TOP, R.id.tvCategoriesTitle, ConstraintSet.BOTTOM, dp(6))
                 cs.constrainWidth(R.id.rvTvCategories, 0)
-                cs.constrainHeight(R.id.rvTvCategories, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
-                cs.connect(
-                    R.id.tvChannelRowContainer, ConstraintSet.TOP,
-                    R.id.rvTvCategories, ConstraintSet.BOTTOM, dp(4)
-                )
-            } else {
-                cs.setVisibility(R.id.rvTvCategories, View.GONE)
-                cs.connect(
-                    R.id.tvChannelRowContainer, ConstraintSet.TOP,
-                    R.id.tvPlayerContainer, ConstraintSet.BOTTOM, dp(8)
-                )
+                cs.constrainHeight(R.id.rvTvCategories, tilesH)
+
+                clearAll(R.id.tvChannelsHeader)
+                cs.connect(R.id.tvChannelsHeader, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START)
+                cs.connect(R.id.tvChannelsHeader, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+                cs.connect(R.id.tvChannelsHeader, ConstraintSet.TOP, R.id.rvTvCategories, ConstraintSet.BOTTOM, dp(8))
+                cs.constrainWidth(R.id.tvChannelsHeader, 0)
+                cs.constrainHeight(R.id.tvChannelsHeader, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+
+                clearAll(R.id.tvChannelRowContainer)
+                cs.connect(R.id.tvChannelRowContainer, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START)
+                cs.connect(R.id.tvChannelRowContainer, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+                cs.connect(R.id.tvChannelRowContainer, ConstraintSet.TOP, R.id.tvChannelsHeader, ConstraintSet.BOTTOM, dp(2))
+                cs.connect(R.id.tvChannelRowContainer, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM)
+                cs.constrainWidth(R.id.tvChannelRowContainer, 0)
+                cs.constrainHeight(R.id.tvChannelRowContainer, 0)
+            }
+
+            TvTab.FAVOURITE -> {
+                // Sidebar visible: "My Favourites" header + 4-col grid + bottom now-playing mini card.
+                cs.setVisibility(R.id.tvChannelsHeader, View.VISIBLE)
+                cs.setVisibility(R.id.tvChannelRowContainer, View.VISIBLE)
+                cs.setVisibility(R.id.favNowPlaying, View.VISIBLE)
+
+                clearAll(R.id.tvChannelsHeader)
+                cs.connect(R.id.tvChannelsHeader, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START)
+                cs.connect(R.id.tvChannelsHeader, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+                cs.connect(R.id.tvChannelsHeader, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP)
+                cs.constrainWidth(R.id.tvChannelsHeader, 0)
+                cs.constrainHeight(R.id.tvChannelsHeader, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+
+                clearAll(R.id.tvChannelRowContainer)
+                cs.connect(R.id.tvChannelRowContainer, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START)
+                cs.connect(R.id.tvChannelRowContainer, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+                cs.connect(R.id.tvChannelRowContainer, ConstraintSet.TOP, R.id.tvChannelsHeader, ConstraintSet.BOTTOM, dp(6))
+                cs.connect(R.id.tvChannelRowContainer, ConstraintSet.BOTTOM, R.id.favNowPlaying, ConstraintSet.TOP, dp(10))
+                cs.constrainWidth(R.id.tvChannelRowContainer, 0)
+                cs.constrainHeight(R.id.tvChannelRowContainer, 0)
+
+                clearAll(R.id.favNowPlaying)
+                cs.connect(R.id.favNowPlaying, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START)
+                cs.connect(R.id.favNowPlaying, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+                cs.connect(R.id.favNowPlaying, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM)
+                cs.constrainWidth(R.id.favNowPlaying, 0)
+                cs.constrainHeight(R.id.favNowPlaying, dp(108))
             }
         }
         cs.applyTo(tvContent)
         applyPlayerAspectRatio()
     }
 
+    /**
+     * Home hero banner height for a cinematic ~2.35:1 wide banner that fills
+     * edge-to-edge (RESIZE_MODE_ZOOM), always leaving room for the header,
+     * "Popular Channels" bar and at least one full row of channel cards.
+     */
+    private fun computeHomeHeroHeight(): Int {
+        val totalH = if (tvContent.height > 0) tvContent.height else dp(488)
+        val availW = (tvContent.width - tvContent.paddingLeft - tvContent.paddingRight)
+            .takeIf { it > 0 } ?: (tvContent.resources.displayMetrics.widthPixels - dp(174) - dp(36)).coerceAtLeast(dp(400))
+
+        val contentTopPad = if (tvContent.paddingTop > 0) tvContent.paddingTop else dp(12)
+        val contentBottomPad = if (tvContent.paddingBottom > 0) tvContent.paddingBottom else dp(12)
+        // Below hero: 8dp gap + 36dp section header + 2dp gap + 138dp card row block.
+        val reservedBelow = dp(8) + dp(36) + dp(2) + dp(138)
+        val maxH = (totalH - contentTopPad - contentBottomPad - reservedBelow).coerceAtLeast(dp(140))
+        val targetH = (availW / 2.4f).toInt()
+        return targetH.coerceIn(dp(140), maxH)
+    }
+
     private fun applyPlayerAspectRatio() {
-        val availW = tvContent.width - tvContent.paddingLeft - tvContent.paddingRight
-        val availH = tvContent.height - tvContent.paddingTop - tvContent.paddingBottom
-        if (availW <= 0 || availH <= 0) return
-
-        if (!isFullscreen && currentTab != TvTab.HOME) return
-
-        val density = resources.displayMetrics.density
-        val maxH = if (isFullscreen) {
-            availH.toFloat()
-        } else {
-            // Header (~58dp) + one compact channel strip (~156dp).
-            val reserved = dp(58) + dp(156)
-            (availH - reserved).coerceAtLeast(dp(120)).toFloat()
-        }
-
-        var w = availW.toFloat()
-        var h = w * 9f / 16f
-        if (h > maxH) {
-            h = maxH
-            w = h * 16f / 9f
-        }
-
+        if (isFullscreen || currentTab != TvTab.HOME) return
+        val h = computeHomeHeroHeight()
         val lp = playerContainer.layoutParams
-        lp.width = w.toInt()
-        lp.height = h.toInt()
-        playerContainer.layoutParams = lp
+        if (lp.width != 0 || lp.height != h) {
+            lp.width = 0
+            lp.height = h
+            playerContainer.layoutParams = lp
+        }
     }
 
     // ==================== Error / retry UI ====================
 
     private fun isFullControlsMode(): Boolean =
-        isFullscreen || currentTab == TvTab.HOME
+        isFullscreen || currentTab == TvTab.HOME || currentTab == TvTab.LIVE_TV
 
     private fun applyErrorPanelStyle(compact: Boolean) {
         if (compact) {
@@ -651,7 +709,8 @@ class TvMainActivity : AppCompatActivity() {
                 tvRetryCountdown.visibility = View.VISIBLE
                 btnRetryStream.visibility = View.GONE
                 btnNextStream.visibility = View.GONE
-                btnPlayPause.visibility = View.GONE
+                setPlayPauseVisible(false)
+                applyOverlayMode()
             }
             ErrorMode.FINAL -> {
                 stopRetryCountdown()
@@ -663,7 +722,8 @@ class TvMainActivity : AppCompatActivity() {
                 val showButtons = isFullControlsMode()
                 btnRetryStream.visibility = if (showButtons) View.VISIBLE else View.GONE
                 btnNextStream.visibility = if (showButtons) View.VISIBLE else View.GONE
-                btnPlayPause.visibility = View.GONE
+                setPlayPauseVisible(false)
+                applyOverlayMode()
                 if (showButtons) {
                     btnRetryStream.post {
                         if (errorMode == ErrorMode.FINAL && isFullControlsMode()) {
@@ -694,18 +754,42 @@ class TvMainActivity : AppCompatActivity() {
     }
 
     private fun bindViews() {
+        tvRoot = findViewById(R.id.tvRoot)
+        tvHeaderDivider = findViewById(R.id.tvHeaderDivider)
         sidebar = findViewById(R.id.tvSidebar)
         tvContent = findViewById(R.id.tvContent)
         navHome = findViewById(R.id.navHome)
         navLiveTv = findViewById(R.id.navLiveTv)
         navCategories = findViewById(R.id.navCategories)
         navFavourite = findViewById(R.id.navFavourite)
+        navSearch = findViewById(R.id.navSearch)
         navSettings = findViewById(R.id.navSettings)
+        navAbout = findViewById(R.id.navAbout)
         tvRailClock = findViewById(R.id.tvRailClock)
         tvRailVersion = findViewById(R.id.tvRailVersion)
+        tvHeader = findViewById(R.id.tvHeader)
+        btnHeaderBack = findViewById(R.id.btnHeaderBack)
+        imgTopBrand = findViewById(R.id.imgTopBrand)
+        tvHeaderTitle = findViewById(R.id.tvHeaderTitle)
+        tvCategoriesTitle = findViewById(R.id.tvCategoriesTitle)
 
         playerContainer = findViewById(R.id.tvPlayerContainer)
         playerView = findViewById(R.id.tvPlayerView)
+        heroInfo = findViewById(R.id.tvHeroInfo)
+        heroScrim = findViewById(R.id.tvHeroScrim)
+        heroScrimLeft = findViewById(R.id.tvHeroScrimLeft)
+        heroDotsContainer = findViewById(R.id.tvHeroDots)
+        heroDots = listOf(
+            findViewById(R.id.heroDot0),
+            findViewById(R.id.heroDot1),
+            findViewById(R.id.heroDot2),
+            findViewById(R.id.heroDot3),
+            findViewById(R.id.heroDot4)
+        )
+        imgHeroLogo = findViewById(R.id.imgHeroLogo)
+        tvHeroName = findViewById(R.id.tvHeroName)
+        tvHeroLive = findViewById(R.id.tvHeroLive)
+        overlayTopBar = findViewById(R.id.tvOverlayTopBar)
         bufferingBar = findViewById(R.id.tvBufferingBar)
         errorContainer = findViewById(R.id.tvErrorContainer)
         tvPlayerError = findViewById(R.id.tvPlayerError)
@@ -722,8 +806,10 @@ class TvMainActivity : AppCompatActivity() {
         btnPlayerAspect = findViewById(R.id.tvBtnPlayerAspect)
         btnPlayerCaptions = findViewById(R.id.tvBtnPlayerCaptions)
         btnPlayPause = findViewById(R.id.tvBtnPlayPause)
+        btnBottomPlayPause = findViewById(R.id.tvBtnBottomPlayPause)
         btnMute = findViewById(R.id.tvBtnMute)
         playerSeekBar = findViewById(R.id.tvPlayerSeekBar)
+        playerLiveDot = findViewById(R.id.tvPlayerLiveDot)
         tvPlayerTime = findViewById(R.id.tvPlayerTime)
         btnFullscreen = findViewById(R.id.tvBtnFullscreen)
 
@@ -735,11 +821,22 @@ class TvMainActivity : AppCompatActivity() {
         rvCategories = findViewById(R.id.rvTvCategories)
         channelRowContainer = findViewById(R.id.tvChannelRowContainer)
         rvChannels = findViewById(R.id.rvTvChannels)
-        btnRowPrev = findViewById(R.id.tvBtnRowPrev)
-        btnRowNext = findViewById(R.id.tvBtnRowNext)
         tvEmptyState = findViewById(R.id.tvEmptyState)
         channelLoadingBar = findViewById(R.id.tvChannelLoadingBar)
         settingsPanel = findViewById(R.id.tvSettingsPanel)
+        settingsLeftCol = findViewById(R.id.settingsLeftCol)
+
+        favNowPlaying = findViewById(R.id.favNowPlaying)
+        tvFavMiniLogo = findViewById(R.id.tvFavMiniLogo)
+        tvFavMiniName = findViewById(R.id.tvFavMiniName)
+        tvFavMiniDot = findViewById(R.id.tvFavMiniDot)
+        tvFavMiniLive = findViewById(R.id.tvFavMiniLive)
+        btnFavMiniPlay = findViewById(R.id.btnFavMiniPlay)
+        tvFavMiniSeek = findViewById(R.id.tvFavMiniSeek)
+
+        toastPill = findViewById(R.id.tvToastPill)
+        imgToastIcon = findViewById(R.id.imgTvToastIcon)
+        tvToastText = findViewById(R.id.tvToastText)
 
         tvQualityValue = findViewById(R.id.tvQualityValue)
         tvLanguageValue = findViewById(R.id.tvLanguageValue)
@@ -789,8 +886,13 @@ class TvMainActivity : AppCompatActivity() {
     private fun setupControls() {
         playerContainer.setOnClickListener {
             if (!isFullscreen && currentTab != TvTab.HOME && currentTab != TvTab.SETTINGS) {
-                // Mini player in browse mode: OK opens fullscreen playback.
-                enterFullscreen()
+                // Preview player: OK toggles controls if hidden, else goes fullscreen.
+                if (!isOverlayVisible) {
+                    setOverlayVisible(true)
+                    btnPlayPause.requestFocus()
+                } else {
+                    enterFullscreen()
+                }
             } else {
                 val show = !isOverlayVisible
                 setOverlayVisible(show)
@@ -811,6 +913,8 @@ class TvMainActivity : AppCompatActivity() {
             updatePlayPauseIcon()
             scheduleOverlayAutoHide()
         }
+
+        btnBottomPlayPause.setOnClickListener { btnPlayPause.performClick() }
 
         btnMute.setOnClickListener {
             isMuted = !isMuted
@@ -862,16 +966,38 @@ class TvMainActivity : AppCompatActivity() {
             }
         })
 
-        btnRowPrev.setOnClickListener { stepChannel(-1) }
-        btnRowNext.setOnClickListener { stepChannel(+1) }
         tvSeeAll.setOnClickListener {
-            // "See All" jumps to the Live TV tab (full channel grid).
+            // "See All" opens the All Channels split view.
             selectTab(TvTab.LIVE_TV)
         }
+        btnHeaderBack.setOnClickListener { selectTab(TvTab.HOME) }
+        imgTopBrand.setOnClickListener {
+            if (currentTab != TvTab.HOME) selectTab(TvTab.HOME)
+        }
         btnRefresh.setOnClickListener {
-            loadRemoteData(forceRefresh = true, autoPlayOnLoad = false, showFeedback = true)
+            when (currentTab) {
+                TvTab.LIVE_TV -> showCategoryFilterDialog()
+                TvTab.SETTINGS -> loadRemoteData(
+                    forceRefresh = true, autoPlayOnLoad = false, showFeedback = true
+                )
+                else -> selectTab(TvTab.SETTINGS)
+            }
         }
         btnSearch.setOnClickListener { showSearchDialog() }
+
+        favNowPlaying.setOnClickListener {
+            if (!isFullscreen) enterFullscreen()
+        }
+        btnFavMiniPlay.setOnClickListener {
+            btnPlayPause.performClick()
+        }
+        favNowPlaying.setOnFocusChangeListener { v, hasFocus ->
+            v.animate()
+                .scaleX(if (hasFocus) 1.01f else 1f)
+                .scaleY(if (hasFocus) 1.01f else 1f)
+                .setDuration(120L)
+                .start()
+        }
 
         scheduleOverlayAutoHide()
     }
@@ -881,28 +1007,35 @@ class TvMainActivity : AppCompatActivity() {
         navLiveTv.setOnClickListener { selectTab(TvTab.LIVE_TV) }
         navCategories.setOnClickListener { selectTab(TvTab.CATEGORIES) }
         navFavourite.setOnClickListener { selectTab(TvTab.FAVOURITE) }
+        navSearch.setOnClickListener { showSearchDialog() }
         navSettings.setOnClickListener { selectTab(TvTab.SETTINGS) }
+        navAbout.setOnClickListener { showAboutDialog() }
         tvRailVersion.text = "v${BuildConfig.VERSION_NAME}"
         selectTab(TvTab.HOME, focus = false)
     }
 
     private fun setupLists() {
-        categoryAdapter = CategoryAdapter { category ->
+        categoryAdapter = TvCategoryTileAdapter { category ->
             selectedCategory = category
             renderCurrentTab()
         }
-        rvCategories.layoutManager =
-            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        rvCategories.layoutManager = GridLayoutManager(this, 3)
         rvCategories.adapter = categoryAdapter
 
         channelAdapter = TvChannelAdapter(
             onChannelClick = { ch -> playChannel(ch, resetRetries = true) },
-            onChannelFocused = { ch -> lastFocusedChannelByTab[currentTab] = ch.id }
+            onChannelFocused = { ch -> lastFocusedChannelByTab[currentTab] = ch.id },
+            onChannelLongClick = { ch -> toggleFavourite(ch) }
         )
-        // TV: responsive grid (Live TV / Categories / Favourite) and a
-        // horizontal row on Home; the real span count is recalculated once
-        // the RecyclerView has a measured width.
-        rvChannels.layoutManager = GridLayoutManager(this, 4)
+        channelListAdapter = ChannelListAdapter(
+            onChannelClick = { ch -> playChannel(ch, resetRetries = true) },
+            onChannelFocused = { ch -> lastFocusedChannelByTab[currentTab] = ch.id },
+            onChannelLongClick = { ch -> toggleFavourite(ch) }
+        )
+        // Home and Categories use a horizontal row, Favourites a 4-column
+        // grid and All Channels swaps to the vertical list adapter.
+        rvChannels.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         rvChannels.adapter = channelAdapter
     }
 
@@ -923,7 +1056,7 @@ class TvMainActivity : AppCompatActivity() {
             updateSettingsValues()
         }
         findViewById<TextView>(R.id.rowTvRemoteGuide).setOnClickListener {
-            AlertDialog.Builder(this, R.style.Theme_BanglaBeam_Dialog)
+            AlertDialog.Builder(this, R.style.Theme_BanglaBeam_TvDialog)
                 .setTitle(R.string.setting_remote_guide)
                 .setMessage(R.string.remote_guide_message)
                 .setPositiveButton(R.string.ok, null)
@@ -938,12 +1071,16 @@ class TvMainActivity : AppCompatActivity() {
             checkForUpdate(showUpToDateToast = true)
         }
         findViewById<TextView>(R.id.rowTvAbout).setOnClickListener {
-            AlertDialog.Builder(this, R.style.Theme_BanglaBeam_Dialog)
-                .setTitle(R.string.setting_about)
-                .setMessage(getString(R.string.about_message, BuildConfig.VERSION_NAME))
-                .setPositiveButton(R.string.ok, null)
-                .show()
+            showAboutDialog()
         }
+    }
+
+    private fun showAboutDialog() {
+        AlertDialog.Builder(this, R.style.Theme_BanglaBeam_TvDialog)
+            .setTitle(R.string.setting_about)
+            .setMessage(getString(R.string.about_message, BuildConfig.VERSION_NAME))
+            .setPositiveButton(R.string.ok, null)
+            .show()
     }
 
     private fun setupBackNavigation() {
@@ -951,9 +1088,15 @@ class TvMainActivity : AppCompatActivity() {
             override fun handleOnBackPressed() {
                 when {
                     isFullscreen -> exitFullscreen()
+                    !isFullscreen && isOverlayVisible && currentTab == TvTab.HOME -> setOverlayVisible(false)
                     channelNumberOverlay.visibility == View.VISIBLE -> hideChannelNumberOverlay()
+                    searchQuery.isNotBlank() && currentTab != TvTab.SETTINGS -> {
+                        searchQuery = ""
+                        renderCurrentTab()
+                    }
                     currentTab != TvTab.HOME -> selectTab(TvTab.HOME)
-                    currentFocus != null && !isChildOf(currentFocus, sidebar) -> focusSelectedNav()
+                    sidebar.visibility == View.VISIBLE &&
+                        currentFocus != null && !isChildOf(currentFocus, sidebar) -> focusSelectedNav()
                     else -> exitApp()
                 }
             }
@@ -964,16 +1107,22 @@ class TvMainActivity : AppCompatActivity() {
 
     private fun selectTab(tab: TvTab, focus: Boolean = true) {
         currentTab = tab
+        if (tab == TvTab.CATEGORIES && selectedCategory == AppConfig.CATEGORY_ALL) {
+            selectedCategory = categories.firstOrNull { it == "News" }
+                ?: categories.firstOrNull { it != AppConfig.CATEGORY_ALL }
+                ?: AppConfig.CATEGORY_ALL
+        }
 
         // Sidebar selected state.
         navHome.isSelected = tab == TvTab.HOME
         navLiveTv.isSelected = tab == TvTab.LIVE_TV
         navCategories.isSelected = tab == TvTab.CATEGORIES
         navFavourite.isSelected = tab == TvTab.FAVOURITE
+        navSearch.isSelected = false
         navSettings.isSelected = tab == TvTab.SETTINGS
+        navAbout.isSelected = false
 
         renderCurrentTab()
-        if (tab == TvTab.HOME) setOverlayVisible(true)
 
         if (focus) {
             // Move focus into the content area for the new tab. RecyclerView
@@ -986,7 +1135,7 @@ class TvMainActivity : AppCompatActivity() {
     private fun focusContentForCurrentTab() {
         when (currentTab) {
             TvTab.SETTINGS -> findViewById<View>(R.id.rowTvQuality)?.requestFocus()
-            TvTab.CATEGORIES -> focusFirstItemWhenReady(rvCategories, rvChannels)
+            TvTab.CATEGORIES -> focusCategoryTileWhenReady()
             else -> focusChannelWhenReady(lastFocusedChannelByTab[currentTab])
         }
     }
@@ -1037,6 +1186,29 @@ class TvMainActivity : AppCompatActivity() {
         }
     }
 
+    private fun focusCategoryTileWhenReady() {
+        val pos = categoryAdapterPosForSelection()
+        rvCategories.scrollToPosition(pos)
+        val target = {
+            val vh = rvCategories.findViewHolderForAdapterPosition(pos)
+            val view = vh?.itemView
+            if (view != null && view.isAttachedToWindow) {
+                view.requestFocus()
+                true
+            } else false
+        }
+        if (target()) return
+        rvCategories.doOnLayout {
+            if (!target()) focusFirstItemWhenReady(rvCategories, rvChannels)
+        }
+    }
+
+    private fun categoryAdapterPosForSelection(): Int {
+        val tiles = categoryAdapter.currentCategories()
+            .ifEmpty { TvCategoryTileAdapter.orderForTv(categories.filter { it != AppConfig.CATEGORY_ALL }) }
+        return tiles.indexOf(selectedCategory).coerceAtLeast(0)
+    }
+
     private fun ensureInitialFocus() {
         if (initialFocusDone || currentTab == TvTab.SETTINGS || allChannels.isEmpty()) return
         initialFocusDone = true
@@ -1076,15 +1248,18 @@ class TvMainActivity : AppCompatActivity() {
 
     private fun gridSpanCount(): Int {
         val rvWidth = rvChannels.width
-        if (rvWidth <= 0) return 3
-        val cardPx = dp(186) // 170dp card + 8dp margin on each side
+        if (rvWidth <= 0) return 4
         val available = rvWidth - rvChannels.paddingLeft - rvChannels.paddingRight
-        return maxOf(2, available / cardPx)
+        return when {
+            available >= dp(1400) -> 5
+            available < dp(660) -> 3
+            else -> 4
+        }
     }
 
     /** Recomputes the grid column count once the RecyclerView has a real width. */
     private fun applyGridSpan() {
-        if (currentTab == TvTab.HOME) return
+        if (currentTab != TvTab.FAVOURITE) return
         val glm = rvChannels.layoutManager as? GridLayoutManager ?: return
         val span = gridSpanCount()
         if (glm.spanCount != span) glm.spanCount = span
@@ -1093,13 +1268,37 @@ class TvMainActivity : AppCompatActivity() {
     private fun renderCurrentTab() {
         val favs = prefs.getFavouriteIds()
 
+        tvHeaderTitle.text = when {
+            currentTab == TvTab.SETTINGS -> getString(R.string.tv_settings)
+            searchQuery.isNotBlank() -> "${getString(R.string.tv_search)}: $searchQuery"
+            currentTab == TvTab.LIVE_TV && allChannelsFilter != AppConfig.CATEGORY_ALL ->
+                "${getString(R.string.tv_all_channels)} · ${categoryLabel(allChannelsFilter)}"
+            currentTab == TvTab.LIVE_TV -> getString(R.string.tv_all_channels)
+            else -> getString(R.string.tv_live_tv)
+        }
+        val showBackInTopBar = currentTab == TvTab.LIVE_TV
+        btnHeaderBack.visibility = if (showBackInTopBar) View.VISIBLE else View.GONE
+        imgTopBrand.visibility = if (showBackInTopBar) View.GONE else View.VISIBLE
+        when (currentTab) {
+            TvTab.LIVE_TV -> {
+                btnRefresh.setImageResource(R.drawable.ic_filter)
+                btnRefresh.contentDescription = getString(R.string.tv_categories)
+            }
+            TvTab.SETTINGS -> {
+                btnRefresh.setImageResource(R.drawable.ic_refresh)
+                btnRefresh.contentDescription = getString(R.string.cd_refresh)
+            }
+            else -> {
+                btnRefresh.setImageResource(R.drawable.ic_settings)
+                btnRefresh.contentDescription = getString(R.string.tv_settings)
+            }
+        }
+
         tvChannelsTitle.text = getString(
             when (currentTab) {
-                TvTab.HOME -> R.string.tv_channels
-                TvTab.LIVE_TV -> R.string.tv_live_tv
-                TvTab.CATEGORIES -> R.string.tv_categories
-                TvTab.FAVOURITE -> R.string.tv_favourite_channels
-                TvTab.SETTINGS -> R.string.tv_settings
+                TvTab.HOME, TvTab.CATEGORIES -> R.string.tv_popular_channels
+                TvTab.FAVOURITE -> R.string.tv_my_favourites
+                else -> R.string.tv_channels
             }
         )
 
@@ -1107,8 +1306,7 @@ class TvMainActivity : AppCompatActivity() {
         schedulePlayerResize()
 
         if (currentTab == TvTab.SETTINGS) {
-            btnRowPrev.visibility = View.GONE
-            btnRowNext.visibility = View.GONE
+            tvSeeAll.visibility = View.GONE
             updateSettingsValues()
             setOverlayVisible(false)
             return
@@ -1118,7 +1316,7 @@ class TvMainActivity : AppCompatActivity() {
         val base: List<Channel> = sortChannels(
             when (currentTab) {
                 TvTab.HOME -> allChannels
-                TvTab.LIVE_TV -> allChannels
+                TvTab.LIVE_TV -> filterForCategory(allChannelsFilter)
                 TvTab.CATEGORIES -> filterForCategory(selectedCategory)
                 TvTab.FAVOURITE -> allChannels.filter { favs.contains(it.id) }
                 TvTab.SETTINGS -> emptyList()
@@ -1128,40 +1326,62 @@ class TvMainActivity : AppCompatActivity() {
         // Apply the active search query (if any) on top of the tab list.
         val visible = applySearch(base)
 
-        // Grid vs row: Home uses horizontal row with arrows; other tabs use a grid.
+        // Row vs grid vs vertical list.
         val isHome = currentTab == TvTab.HOME
-        btnRowPrev.visibility = if (isHome) View.VISIBLE else View.GONE
-        btnRowNext.visibility = if (isHome) View.VISIBLE else View.GONE
-        tvSeeAll.visibility = if (isHome) View.VISIBLE else View.GONE
-        val horizontalPadding = dp(if (isHome) 56 else 24)
-        if (rvChannels.paddingStart != horizontalPadding || rvChannels.paddingEnd != horizontalPadding) {
-            rvChannels.setPaddingRelative(
-                horizontalPadding,
-                rvChannels.paddingTop,
-                horizontalPadding,
-                rvChannels.paddingBottom
-            )
+        val isAllChannels = currentTab == TvTab.LIVE_TV
+        val isCategories = currentTab == TvTab.CATEGORIES
+        val isFavourite = currentTab == TvTab.FAVOURITE
+
+        tvSeeAll.visibility = if (isHome || isCategories || isFavourite) View.VISIBLE else View.GONE
+        channelAdapter.setFixedWidth(if (isFavourite) null else 140)
+
+        if (rvChannels.paddingStart != 0 || rvChannels.paddingEnd != 0) {
+            rvChannels.setPaddingRelative(0, rvChannels.paddingTop, 0, rvChannels.paddingBottom)
         }
 
-        val lm = rvChannels.layoutManager
-        if (isHome && lm is GridLayoutManager) {
-            rvChannels.layoutManager = LinearLayoutManager(
-                this, LinearLayoutManager.HORIZONTAL, false
-            )
-        } else if (!isHome) {
-            val span = gridSpanCount()
-            val glm = lm as? GridLayoutManager
-            if (glm == null || glm.orientation != GridLayoutManager.VERTICAL) {
-                rvChannels.layoutManager = GridLayoutManager(this, span)
-            } else if (glm.spanCount != span) {
-                glm.spanCount = span
+        when {
+            isAllChannels -> {
+                val lm = rvChannels.layoutManager
+                if (lm !is LinearLayoutManager || lm.orientation != LinearLayoutManager.VERTICAL) {
+                    rvChannels.layoutManager =
+                        LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
+                }
+                if (rvChannels.adapter !== channelListAdapter) {
+                    rvChannels.adapter = channelListAdapter
+                }
             }
-            // The first render happens before layout, when width is still 0.
-            if (rvChannels.width <= 0) rvChannels.doOnLayout { applyGridSpan() }
+            isFavourite -> {
+                val span = gridSpanCount()
+                val lm = rvChannels.layoutManager
+                if (lm !is GridLayoutManager || lm.orientation != GridLayoutManager.VERTICAL) {
+                    rvChannels.layoutManager = GridLayoutManager(this, span)
+                } else if (lm.spanCount != span) {
+                    lm.spanCount = span
+                }
+                if (rvChannels.width <= 0) rvChannels.doOnLayout { applyGridSpan() }
+                if (rvChannels.adapter !== channelAdapter) {
+                    rvChannels.adapter = channelAdapter
+                }
+            }
+            else -> {
+                // Home and Categories both show a single horizontal row of Popular Channels.
+                val lm = rvChannels.layoutManager
+                if (lm !is LinearLayoutManager || lm.orientation != LinearLayoutManager.HORIZONTAL) {
+                    rvChannels.layoutManager =
+                        LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+                }
+                if (rvChannels.adapter !== channelAdapter) {
+                    rvChannels.adapter = channelAdapter
+                }
+            }
         }
 
         visibleChannels = visible
-        channelAdapter.submit(visible, currentChannel?.id, favs, effectiveDeadIds())
+        if (isAllChannels) {
+            channelListAdapter.submit(visible, currentChannel?.id, favs, effectiveDeadIds())
+        } else {
+            channelAdapter.submit(visible, currentChannel?.id, favs, effectiveDeadIds())
+        }
         tvEmptyState.text = when {
             searchQuery.isNotBlank() -> getString(R.string.tv_no_results)
             currentTab == TvTab.FAVOURITE -> getString(R.string.empty_favourites)
@@ -1169,17 +1389,31 @@ class TvMainActivity : AppCompatActivity() {
         }
         tvEmptyState.visibility = if (visible.isEmpty()) View.VISIBLE else View.GONE
 
-        if (currentTab == TvTab.CATEGORIES) {
-            categoryAdapter.submit(categories, selectedCategory, categoryCounts())
+        if (isCategories) {
+            categoryAdapter.submit(categories, selectedCategory)
         }
 
-        if (!isFullscreen && !isHome) {
-            // Mini player: hide the player controls; OK opens fullscreen.
-            setOverlayVisible(false)
-            refreshErrorMode()
-        } else {
-            applyPlayerAspectRatio()
-            refreshErrorMode()
+        updateNowPlayingUi()
+        applyOverlayMode()
+        when {
+            isFullscreen -> {
+                setOverlayVisible(true)
+                refreshErrorMode()
+            }
+            isAllChannels -> {
+                // Keep the slim bottom control bar visible (matching mockup); top bar auto-hides.
+                setOverlayVisible(true)
+                overlayTopBar.visibility = View.GONE
+                refreshErrorMode()
+            }
+            isHome -> {
+                setOverlayVisible(false)
+                refreshErrorMode()
+            }
+            else -> {
+                setOverlayVisible(false)
+                refreshErrorMode()
+            }
         }
     }
 
@@ -1211,6 +1445,11 @@ class TvMainActivity : AppCompatActivity() {
         input.hint = getString(R.string.search_hint)
         input.inputType = InputType.TYPE_CLASS_TEXT
         input.setSelectAllOnFocus(true)
+        input.setTextColor(ContextCompat.getColor(this, R.color.tv_text_primary))
+        input.setHintTextColor(ContextCompat.getColor(this, R.color.tv_text_muted))
+        input.highlightColor = ContextCompat.getColor(this, R.color.tv_red_dark)
+        input.setBackgroundResource(R.drawable.bg_tv_search_box_selector)
+        input.setPadding(dp(16), dp(12), dp(16), dp(12))
 
         val pad = (20 * resources.displayMetrics.density).toInt()
         val container = LinearLayout(this)
@@ -1224,7 +1463,7 @@ class TvMainActivity : AppCompatActivity() {
             )
         )
 
-        val dialog = AlertDialog.Builder(this, R.style.Theme_BanglaBeam_Dialog)
+        val dialog = AlertDialog.Builder(this, R.style.Theme_BanglaBeam_TvDialog)
             .setTitle(R.string.tv_search)
             .setView(container)
             .setPositiveButton(R.string.ok) { _, _ ->
@@ -1254,16 +1493,25 @@ class TvMainActivity : AppCompatActivity() {
         return local + serverOfflineIds
     }
 
-    private fun categoryCounts(): Map<String, Int> {
-        val counts = HashMap<String, Int>(categories.size + 1)
-        counts[AppConfig.CATEGORY_ALL] = allChannels.size
-        for (channel in allChannels) {
-            counts[channel.category] = (counts[channel.category] ?: 0) + 1
+    private fun refreshAdaptersDeadState() {
+        val favs = prefs.getFavouriteIds()
+        val dead = effectiveDeadIds()
+        if (currentTab == TvTab.LIVE_TV) {
+            channelListAdapter.submit(visibleChannels, currentChannel?.id, favs, dead)
+        } else {
+            channelAdapter.submit(visibleChannels, currentChannel?.id, favs, dead)
         }
-        for (category in categories) {
-            if (!counts.containsKey(category)) counts[category] = 0
-        }
-        return counts
+    }
+
+    private fun showTvToast(messageRes: Int, showCheck: Boolean = false) {
+        mainHandler.removeCallbacks(hideToastRunnable)
+        tvToastText.text = getString(messageRes)
+        imgToastIcon.visibility = if (showCheck) View.VISIBLE else View.GONE
+        toastPill.animate().cancel()
+        toastPill.alpha = 0f
+        toastPill.visibility = View.VISIBLE
+        toastPill.animate().alpha(1f).setDuration(150L).start()
+        mainHandler.postDelayed(hideToastRunnable, 2200L)
     }
 
     // ==================== Data ====================
@@ -1304,8 +1552,10 @@ class TvMainActivity : AppCompatActivity() {
 
             allChannels = catalog.channels
             categories = catalog.categories
-            if (!categories.contains(selectedCategory)) {
-                selectedCategory = catalog.defaultCategory
+            if (selectedCategory == AppConfig.CATEGORY_ALL || !categories.contains(selectedCategory)) {
+                selectedCategory = categories.firstOrNull { it == "News" }
+                    ?: categories.firstOrNull { it != AppConfig.CATEGORY_ALL }
+                    ?: catalog.defaultCategory
             }
             serverOfflineIds = serverOfflineIdsFor(offlineStatus)
 
@@ -1353,7 +1603,6 @@ class TvMainActivity : AppCompatActivity() {
             val last = lastId?.takeIf { it.isNotBlank() }
                 ?.let { id -> allChannels.find { it.id == id } }
             if (last != null && !effectiveDeadIds().contains(last.id)) {
-                selectCategoryForChannel(last)
                 playChannel(last, resetRetries = true)
                 return
             }
@@ -1362,16 +1611,14 @@ class TvMainActivity : AppCompatActivity() {
         val dead = effectiveDeadIds()
         val pool = allChannels.filter { !dead.contains(it.id) }.ifEmpty { allChannels }
         val picked = pool.random()
-        selectCategoryForChannel(picked)
         playChannel(picked, resetRetries = true)
     }
 
     private fun adoptChannel(channel: Channel) {
         currentChannel = channel
-        selectCategoryForChannel(channel)
-        tvPlayerChannel.text = channel.name
+        updateNowPlayingUi()
         setErrorMode(ErrorMode.NONE)
-        btnPlayPause.visibility = View.VISIBLE
+        setPlayPauseVisible(true)
         bufferingBar.visibility =
             if (player?.playbackState == Player.STATE_READY) View.GONE else View.VISIBLE
 
@@ -1384,19 +1631,9 @@ class TvMainActivity : AppCompatActivity() {
         prefs.addRecent(channel.id)
         updatePlayerFavIcon()
         updatePlayPauseIcon()
-        channelAdapter.updatePlaying(channel.id)
+        updateAdaptersPlaying(channel.id)
         updateSettingsValues()
         scheduleOverlayAutoHide()
-    }
-
-    private fun selectCategoryForChannel(channel: Channel) {
-        val category = channel.category
-        if (category.isBlank() || !categories.contains(category)) return
-        if (selectedCategory != category) {
-            selectedCategory = category
-            if (::categoryAdapter.isInitialized) categoryAdapter.setSelected(category)
-        }
-        renderCurrentTab()
     }
 
     // ==================== Playback ====================
@@ -1407,16 +1644,16 @@ class TvMainActivity : AppCompatActivity() {
         if (resetRetries) retryAttempts = 0
 
         currentChannel = channel
-        tvPlayerChannel.text = channel.name
+        updateNowPlayingUi()
         stopRetryCountdown()
         setErrorMode(ErrorMode.NONE)
-        btnPlayPause.visibility = View.VISIBLE
+        setPlayPauseVisible(true)
         bufferingBar.visibility = View.VISIBLE
 
         prefs.setLastChannelId(channel.id)
         prefs.addRecent(channel.id)
         updatePlayerFavIcon()
-        channelAdapter.updatePlaying(channel.id)
+        updateAdaptersPlaying(channel.id)
         updateSettingsValues()
 
         val p = player
@@ -1635,23 +1872,44 @@ class TvMainActivity : AppCompatActivity() {
                 }
             }
 
+            // Wake the Home hero controls from the remote MENU key when hidden.
+            if (!isFullscreen && currentTab == TvTab.HOME && !isOverlayVisible &&
+                event.keyCode == KeyEvent.KEYCODE_MENU
+            ) {
+                setOverlayVisible(true)
+                btnPlayPause.requestFocus()
+                return true
+            }
+
+            // Reset overlay auto-hide countdown whenever the user interacts with controls.
+            if (isOverlayVisible && playerOverlay.findFocus() != null) {
+                scheduleOverlayAutoHide()
+            }
+
             // D-pad: sidebar <-> content focus handoff at the edges.
             if (event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
                 val focus = currentFocus
-                if (focus != null && isChildOf(focus, sidebar)) {
+                if (sidebar.visibility == View.VISIBLE && focus != null && isChildOf(focus, sidebar)) {
                     focusContentForCurrentTab()
                     return true
                 }
             }
-            if (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+            if (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT && sidebar.visibility == View.VISIBLE) {
                 val focus = currentFocus
                 val atLeftEdge = when {
                     focus == null -> false
                     isChildOf(focus, rvChannels) -> isLeftmostChannelCard(focus)
                     isChildOf(focus, rvCategories) ->
-                        directRecyclerChild(focus, rvCategories)
-                            ?.let { rvCategories.getChildAdapterPosition(it) == 0 } == true
-                    currentTab == TvTab.SETTINGS && isChildOf(focus, settingsPanel) -> true
+                        directRecyclerChild(focus, rvCategories)?.let { child ->
+                            val pos = rvCategories.getChildAdapterPosition(child)
+                            if (pos == RecyclerView.NO_POSITION) false
+                            else {
+                                val span = (child.layoutParams as? GridLayoutManager.LayoutParams)?.spanIndex
+                                    ?: (pos % 3)
+                                span == 0
+                            }
+                        } == true
+                    currentTab == TvTab.SETTINGS && isChildOf(focus, settingsLeftCol) -> true
                     else -> false
                 }
                 if (atLeftEdge) {
@@ -1681,7 +1939,7 @@ class TvMainActivity : AppCompatActivity() {
                 val spanIndex = params?.spanIndex ?: (pos % lm.spanCount)
                 spanIndex == 0
             }
-            is LinearLayoutManager -> pos == 0
+            is LinearLayoutManager -> pos == 0 || lm.orientation == LinearLayoutManager.VERTICAL
             else -> false
         }
     }
@@ -1727,7 +1985,6 @@ class TvMainActivity : AppCompatActivity() {
         // it (the offline dialog appears). Only unknown numbers report "not found".
         val match = allChannels.find { it.number == number }
         if (match != null) {
-            selectCategoryForChannel(match)
             playChannel(match, resetRetries = true)
             Toast.makeText(this, getString(R.string.tv_channel_number, number), Toast.LENGTH_SHORT).show()
         } else {
@@ -1744,16 +2001,158 @@ class TvMainActivity : AppCompatActivity() {
 
     private fun toggleFavourite(channel: Channel) {
         val added = prefs.toggleFavourite(channel.id)
-        Toast.makeText(
-            this,
+        showTvToast(
             if (added) R.string.fav_added else R.string.fav_removed,
-            Toast.LENGTH_SHORT
-        ).show()
+            showCheck = added
+        )
         updatePlayerFavIcon()
         val favs = prefs.getFavouriteIds()
-        channelAdapter.updateFavourites(favs)
+        updateAdaptersFavourites(favs)
         if (currentTab == TvTab.FAVOURITE) renderCurrentTab()
         updateSettingsValues()
+    }
+
+    private fun updateAdaptersPlaying(channelId: String?) {
+        channelAdapter.updatePlaying(channelId)
+        if (::channelListAdapter.isInitialized) channelListAdapter.updatePlaying(channelId)
+    }
+
+    private fun updateAdaptersFavourites(favourites: Set<String>) {
+        channelAdapter.updateFavourites(favourites)
+        if (::channelListAdapter.isInitialized) channelListAdapter.updateFavourites(favourites)
+    }
+
+    private fun updateNowPlayingUi() {
+        if (!::tvPlayerChannel.isInitialized) return
+        val ch = currentChannel
+        val name = ch?.name.orEmpty()
+        tvPlayerChannel.text = name
+        tvHeroName.text = name.ifBlank { getString(R.string.tv_connecting) }
+        tvFavMiniName.text = name.ifBlank { getString(R.string.tv_connecting) }
+        val logo = ch?.logo.orEmpty()
+        listOf(imgHeroLogo, tvFavMiniLogo).forEach { iv ->
+            if (logo.isNotBlank()) {
+                iv.load(logo) {
+                    crossfade(true)
+                    placeholder(R.drawable.ic_tv_placeholder)
+                    error(R.drawable.ic_tv_placeholder)
+                }
+            } else {
+                iv.dispose()
+                iv.setImageResource(R.drawable.ic_tv_placeholder)
+            }
+        }
+        updateHeroDots()
+        updateLiveStatusBadges()
+        updatePlayPauseIcon()
+    }
+
+    private fun updateHeroDots() {
+        if (!::heroDots.isInitialized) return
+        val idx = currentChannel?.let { ch ->
+            val list = visibleChannels.ifEmpty { allChannels }
+            list.indexOfFirst { it.id == ch.id }.takeIf { it >= 0 } ?: 0
+        } ?: 0
+        val activeDot = idx % heroDots.size
+        heroDots.forEachIndexed { i, dot ->
+            val active = i == activeDot
+            dot.setBackgroundResource(
+                if (active) R.drawable.bg_tv_hero_dot_active else R.drawable.bg_tv_hero_dot_inactive
+            )
+            val size = if (active) dp(7) else dp(6)
+            val lp = dot.layoutParams
+            if (lp.width != size || lp.height != size) {
+                lp.width = size
+                lp.height = size
+                dot.layoutParams = lp
+            }
+        }
+    }
+
+    private fun updateLiveStatusBadges() {
+        if (!::tvHeroLive.isInitialized) return
+        val ch = currentChannel
+        val isOffline = ch != null && (errorMode == ErrorMode.FINAL || effectiveDeadIds().contains(ch.id))
+        val isPaused = player?.isPlaying == false && player?.playbackState == Player.STATE_READY
+
+        when {
+            isOffline -> {
+                tvHeroLive.text = getString(R.string.offline_badge)
+                tvHeroLive.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
+                tvHeroLive.setBackgroundResource(R.drawable.bg_offline_badge)
+                tvFavMiniLive.text = getString(R.string.offline_badge)
+                tvFavMiniDot.alpha = 0.35f
+            }
+            isPaused -> {
+                tvHeroLive.text = getString(R.string.tv_paused)
+                tvHeroLive.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
+                tvHeroLive.setBackgroundResource(R.drawable.bg_offline_badge)
+                tvFavMiniLive.text = getString(R.string.tv_paused)
+                tvFavMiniDot.alpha = 0.45f
+            }
+            else -> {
+                tvHeroLive.text = getString(R.string.tv_live_now_pill)
+                tvHeroLive.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    R.drawable.bg_tv_dot_white, 0, 0, 0
+                )
+                tvHeroLive.setBackgroundResource(R.drawable.bg_tv_live_badge)
+                tvFavMiniLive.text = getString(R.string.tv_live_now)
+                tvFavMiniDot.alpha = 1f
+            }
+        }
+    }
+
+    private fun applyOverlayMode() {
+        val inSplitLive = !isFullscreen && currentTab == TvTab.LIVE_TV
+        overlayTopBar.visibility = if (inSplitLive && playerOverlay.findFocus() == null) {
+            View.GONE
+        } else {
+            View.VISIBLE
+        }
+        val showHero = !isFullscreen && currentTab == TvTab.HOME && !isOverlayVisible
+        heroInfo.visibility = if (showHero) View.VISIBLE else View.GONE
+        heroScrim.visibility = if (showHero) View.VISIBLE else View.GONE
+        heroScrimLeft.visibility = if (showHero) View.VISIBLE else View.GONE
+        heroDotsContainer.visibility = if (showHero) View.VISIBLE else View.GONE
+        btnBottomPlayPause.visibility = if (inSplitLive) View.VISIBLE else View.GONE
+        setPlayPauseVisible(errorMode == ErrorMode.NONE)
+    }
+
+    private fun setPlayPauseVisible(requested: Boolean) {
+        val inSplitLive = !isFullscreen && currentTab == TvTab.LIVE_TV
+        btnPlayPause.visibility = if (requested && !inSplitLive) View.VISIBLE else View.GONE
+        if (::btnBottomPlayPause.isInitialized) {
+            btnBottomPlayPause.visibility = if (inSplitLive && requested) View.VISIBLE else View.GONE
+        }
+    }
+
+    private fun categoryLabel(category: String): String = when (category) {
+        AppConfig.CATEGORY_ALL -> getString(R.string.category_all)
+        "General" -> getString(R.string.category_general)
+        "Movies" -> getString(R.string.category_movies)
+        "Music" -> getString(R.string.category_music)
+        "Sports" -> getString(R.string.category_sports)
+        "News" -> getString(R.string.category_news)
+        "Kids" -> getString(R.string.category_kids)
+        "Islamic" -> getString(R.string.category_islamic)
+        "Documentary" -> getString(R.string.category_documentary)
+        "Others" -> getString(R.string.category_others)
+        else -> category
+    }
+
+    private fun showCategoryFilterDialog() {
+        val options = (listOf(AppConfig.CATEGORY_ALL) + categories)
+            .distinct()
+        val labels = options.map { categoryLabel(it) }.toTypedArray()
+        val checked = options.indexOf(allChannelsFilter).coerceAtLeast(0)
+        AlertDialog.Builder(this, R.style.Theme_BanglaBeam_TvDialog)
+            .setTitle(R.string.tv_categories)
+            .setSingleChoiceItems(labels, checked) { dialog, which ->
+                allChannelsFilter = options[which]
+                renderCurrentTab()
+                dialog.dismiss()
+            }
+            .show()
     }
 
     private fun updatePlayerFavIcon() {
@@ -1763,17 +2162,25 @@ class TvMainActivity : AppCompatActivity() {
             if (isFav) R.drawable.ic_favorite else R.drawable.ic_favorite_border
         )
         btnPlayerFav.setColorFilter(
-            if (isFav) Color.parseColor("#FF4D94") else Color.WHITE
+            if (isFav) Color.parseColor("#FF3347") else Color.WHITE
         )
     }
 
     private fun updatePlayPauseIcon() {
         val isPlaying = player?.isPlaying == true
-        btnPlayPause.setImageResource(if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play)
+        val icon = if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play
+        btnPlayPause.setImageResource(icon)
+        if (::btnBottomPlayPause.isInitialized) btnBottomPlayPause.setImageResource(icon)
+        if (::btnFavMiniPlay.isInitialized) btnFavMiniPlay.setImageResource(icon)
     }
 
     private fun updateSettingsValues() {
-        tvQualityValue.text = prefs.getQuality()
+        tvQualityValue.text = when (prefs.getQuality()) {
+            PrefsManager.QUALITY_LOW -> getString(R.string.quality_low)
+            PrefsManager.QUALITY_NORMAL -> getString(R.string.quality_normal)
+            PrefsManager.QUALITY_HIGH -> getString(R.string.quality_high)
+            else -> getString(R.string.quality_auto)
+        }
         tvLanguageValue.text = if (prefs.getLanguageTag() == "bn") {
             getString(R.string.lang_bangla)
         } else {
@@ -1807,19 +2214,27 @@ class TvMainActivity : AppCompatActivity() {
         val duration = p.duration
         if (p.isCurrentMediaItemLive || duration <= 0L || duration == C.TIME_UNSET) {
             tvLiveBadge.visibility = View.VISIBLE
-            playerSeekBar.visibility = View.GONE
+            playerSeekBar.visibility = View.VISIBLE
             playerSeekBar.isEnabled = false
+            playerSeekBar.alpha = 1f
+            playerSeekBar.progress = 1000
+            playerSeekBar.secondaryProgress = 1000
+            tvFavMiniSeek.progress = 1000
+            playerLiveDot.visibility = View.VISIBLE
             tvPlayerTime.visibility = View.VISIBLE
-            tvPlayerTime.text = getString(R.string.live_badge)
+            tvPlayerTime.text = getString(R.string.tv_live_label)
         } else {
             tvLiveBadge.visibility = View.GONE
             playerSeekBar.visibility = View.VISIBLE
             playerSeekBar.isEnabled = true
+            playerLiveDot.visibility = View.GONE
             tvPlayerTime.visibility = View.VISIBLE
             val pos = p.currentPosition.coerceAtLeast(0L)
             val buffered = p.bufferedPosition.coerceAtLeast(0L)
-            playerSeekBar.progress = ((pos * 1000L) / duration).toInt().coerceIn(0, 1000)
+            val progress = ((pos * 1000L) / duration).toInt().coerceIn(0, 1000)
+            playerSeekBar.progress = progress
             playerSeekBar.secondaryProgress = ((buffered * 1000L) / duration).toInt().coerceIn(0, 1000)
+            tvFavMiniSeek.progress = progress
             tvPlayerTime.text = "${formatTime(pos)} / ${formatTime(duration)}"
         }
     }
@@ -1837,6 +2252,7 @@ class TvMainActivity : AppCompatActivity() {
         val hadOverlayFocus = playerOverlay.findFocus() != null
         isOverlayVisible = visible
         playerOverlay.visibility = if (visible) View.VISIBLE else View.GONE
+        applyOverlayMode()
         mainHandler.removeCallbacks(hideOverlayRunnable)
         if (visible) {
             scheduleOverlayAutoHide()
@@ -1858,7 +2274,6 @@ class TvMainActivity : AppCompatActivity() {
 
     private fun enterFullscreen() {
         isFullscreen = true
-        sidebar.visibility = View.GONE
         btnFullscreen.setImageResource(R.drawable.ic_fullscreen_exit)
         hideSystemBars()
         applyTvLayout()
@@ -1874,11 +2289,9 @@ class TvMainActivity : AppCompatActivity() {
 
     private fun exitFullscreen() {
         isFullscreen = false
-        sidebar.visibility = View.VISIBLE
         btnFullscreen.setImageResource(R.drawable.ic_fullscreen)
         showSystemBars()
         renderCurrentTab()
-        if (currentTab == TvTab.HOME) setOverlayVisible(true) else setOverlayVisible(false)
         focusContentForCurrentTab()
     }
 
@@ -1921,9 +2334,24 @@ class TvMainActivity : AppCompatActivity() {
 
     /** Applies the saved aspect-ratio mode (Fit / Fill / Stretch) to the player. */
     private fun applyAspectRatio() {
-        playerView.resizeMode = when (prefs.getAspectRatio()) {
-            PrefsManager.ASPECT_FILL -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-            PrefsManager.ASPECT_STRETCH -> AspectRatioFrameLayout.RESIZE_MODE_FILL
+        applyPlayerResizeMode()
+    }
+
+    /**
+     * Applies the user's aspect-ratio preference. On the Home hero banner, the
+     * default "Fit" maps to ZOOM so 16:9 video fills the wide cinematic card
+     * edge-to-edge (no pillarbox bars under the hero text); an explicit Fit
+     * chosen in the aspect dialog is still honoured.
+     */
+    private fun applyPlayerResizeMode() {
+        if (!::playerView.isInitialized) return
+        val pref = prefs.getAspectRatio()
+        playerView.resizeMode = when {
+            !isFullscreen && currentTab == TvTab.HOME &&
+                pref == PrefsManager.ASPECT_FIT && !userForcedAspectFit ->
+                AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            pref == PrefsManager.ASPECT_FILL -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            pref == PrefsManager.ASPECT_STRETCH -> AspectRatioFrameLayout.RESIZE_MODE_FILL
             else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
         }
     }
@@ -1940,10 +2368,15 @@ class TvMainActivity : AppCompatActivity() {
             }
         }.toTypedArray()
         val checked = options.indexOf(prefs.getAspectRatio()).coerceAtLeast(0)
-        AlertDialog.Builder(this, R.style.Theme_BanglaBeam_Dialog)
+        AlertDialog.Builder(this, R.style.Theme_BanglaBeam_TvDialog)
             .setTitle(R.string.setting_aspect)
             .setSingleChoiceItems(labels, checked) { dialog, which ->
                 prefs.setAspectRatio(options[which])
+                userForcedAspectFit = options[which] == PrefsManager.ASPECT_FIT
+                getSharedPreferences(TV_UI_PREFS, MODE_PRIVATE)
+                    .edit()
+                    .putBoolean(KEY_TV_FORCED_FIT, userForcedAspectFit)
+                    .apply()
                 applyAspectRatio()
                 dialog.dismiss()
             }
@@ -1973,7 +2406,7 @@ class TvMainActivity : AppCompatActivity() {
             }
         }.toTypedArray()
         val checked = options.indexOf(prefs.getChannelSort()).coerceAtLeast(0)
-        AlertDialog.Builder(this, R.style.Theme_BanglaBeam_Dialog)
+        AlertDialog.Builder(this, R.style.Theme_BanglaBeam_TvDialog)
             .setTitle(R.string.setting_sort)
             .setSingleChoiceItems(labels, checked) { dialog, which ->
                 prefs.setChannelSort(options[which])
@@ -1990,7 +2423,7 @@ class TvMainActivity : AppCompatActivity() {
             if (it == 0) getString(R.string.sleep_off) else getString(R.string.sleep_minutes, it)
         }.toTypedArray()
         val checked = minutes.indexOf(sleepTimerMinutes).coerceAtLeast(0)
-        AlertDialog.Builder(this, R.style.Theme_BanglaBeam_Dialog)
+        AlertDialog.Builder(this, R.style.Theme_BanglaBeam_TvDialog)
             .setTitle(R.string.setting_sleep_timer)
             .setSingleChoiceItems(labels, checked) { dialog, which ->
                 sleepTimerMinutes = minutes[which]
@@ -2017,7 +2450,7 @@ class TvMainActivity : AppCompatActivity() {
         }.toTypedArray()
         val checkedIdx = options.indexOf(current).coerceAtLeast(0)
 
-        AlertDialog.Builder(this, R.style.Theme_BanglaBeam_Dialog)
+        AlertDialog.Builder(this, R.style.Theme_BanglaBeam_TvDialog)
             .setTitle(R.string.setting_quality)
             .setSingleChoiceItems(labels, checkedIdx) { dialog, which ->
                 val chosen = options[which]
@@ -2034,7 +2467,7 @@ class TvMainActivity : AppCompatActivity() {
         val tags = arrayOf("en", "bn")
         val checkedIdx = if (prefs.getLanguageTag() == "bn") 1 else 0
 
-        AlertDialog.Builder(this, R.style.Theme_BanglaBeam_Dialog)
+        AlertDialog.Builder(this, R.style.Theme_BanglaBeam_TvDialog)
             .setTitle(R.string.setting_language)
             .setSingleChoiceItems(labels, checkedIdx) { dialog, which ->
                 val tag = tags[which]
@@ -2058,7 +2491,7 @@ class TvMainActivity : AppCompatActivity() {
             return
         }
 
-        val builder = AlertDialog.Builder(this, R.style.Theme_BanglaBeam_Dialog)
+        val builder = AlertDialog.Builder(this, R.style.Theme_BanglaBeam_TvDialog)
             .setTitle(R.string.update_title)
             .setMessage(remoteConfig.updateMessage.ifBlank { getString(R.string.update_title) })
             .setCancelable(!mustForce)
@@ -2091,7 +2524,7 @@ class TvMainActivity : AppCompatActivity() {
         sleepHandler.removeCallbacks(sleepRunnable)
         sleepTimerMinutes = 0
         player?.pause()
-        AlertDialog.Builder(this, R.style.Theme_BanglaBeam_Dialog)
+        AlertDialog.Builder(this, R.style.Theme_BanglaBeam_TvDialog)
             .setTitle(R.string.app_unavailable_title)
             .setMessage(message.ifBlank { getString(R.string.stream_failed) })
             .setCancelable(false)
@@ -2116,6 +2549,10 @@ class TvMainActivity : AppCompatActivity() {
             img.visibility = View.VISIBLE
             img.load(notice.imageUrl) { crossfade(true) }
         }
+        btnOk.backgroundTintList = android.content.res.ColorStateList.valueOf(
+            ContextCompat.getColor(this, R.color.tv_red)
+        )
+        btnOk.setTextColor(ContextCompat.getColor(this, R.color.white))
         btnOk.setOnClickListener { dialog.dismiss() }
         dialog.show()
     }
@@ -2182,5 +2619,10 @@ class TvMainActivity : AppCompatActivity() {
         player = null
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controllerFuture = null
+    }
+
+    private companion object {
+        const val TV_UI_PREFS = "banglabeam_tv_ui_prefs"
+        const val KEY_TV_FORCED_FIT = "tv_forced_aspect_fit"
     }
 }

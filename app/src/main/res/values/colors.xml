@@ -21,15 +21,26 @@
     <color name="black">#000000</color>
     <color name="white">#FFFFFF</color>
 
-    <!-- TV Interface -->
-    <color name="tv_accent">#00E0FF</color>
-    <color name="tv_sidebar_bg">#120E20</color>
-    <color name="tv_sidebar_selected">#6C3CE0</color>
-    <color name="tv_card_bg">#1C2540</color>
-    <color name="tv_card_focused">#251C4A</color>
-    <color name="tv_card_stroke">#263354</color>
-    <color name="tv_card_stroke_focused">#00E0FF</color>
-    <color name="tv_text_muted">#8892B0</color>
-    <color name="tv_gradient_start">#1B1136</color>
-    <color name="tv_gradient_end">#0D0A1A</color>
+    <!-- TV Interface (dark navy + live red, used only by TvMainActivity) -->
+    <color name="tv_bg">#050A14</color>
+    <color name="tv_surface">#0B1424</color>
+    <color name="tv_surface_alt">#0F1B2F</color>
+    <color name="tv_sidebar_bg">#07101E</color>
+    <color name="tv_stroke">#1B2B44</color>
+    <color name="tv_stroke_soft">#142138</color>
+    <color name="tv_accent">#E51A2D</color>
+    <color name="tv_red">#E51A2D</color>
+    <color name="tv_red_bright">#FF3347</color>
+    <color name="tv_red_dark">#8E101D</color>
+    <color name="tv_live_red">#E11D2E</color>
+    <color name="tv_sidebar_selected">#E11D2E</color>
+    <color name="tv_card_bg">#0D182A</color>
+    <color name="tv_card_focused">#15243A</color>
+    <color name="tv_card_stroke">#1B2B44</color>
+    <color name="tv_card_stroke_focused">#E51A2D</color>
+    <color name="tv_text_primary">#F4F7FC</color>
+    <color name="tv_text_secondary">#B7C3D7</color>
+    <color name="tv_text_muted">#7F8EA6</color>
+    <color name="tv_gradient_start">#0A1526</color>
+    <color name="tv_gradient_end">#060C18</color>
 </resources>

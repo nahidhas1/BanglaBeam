@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/tvListRowRoot"
+    android:layout_width="match_parent"
+    android:layout_height="60dp"
+    android:layout_marginBottom="7dp"
+    android:background="@drawable/bg_tv_list_row_selector"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="8dp"
+    android:paddingEnd="10dp">
+
+    <FrameLayout
+        android:layout_width="54dp"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_tv_list_logo"
+        android:clipToOutline="true">
+
+        <ImageView
+            android:id="@+id/imgListLogo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:padding="4dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_tv_placeholder" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvListName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="11dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
+        android:maxLines="2"
+        android:textColor="@color/tv_text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        tools:text="Gazi TV HD" />
+
+    <TextView
+        android:id="@+id/tvListLiveBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_tv_live_badge"
+        android:drawableStart="@drawable/bg_tv_dot_white"
+        android:drawablePadding="4dp"
+        android:gravity="center_vertical"
+        android:paddingStart="7dp"
+        android:paddingTop="3dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="3dp"
+        android:text="@string/tv_live_label"
+        android:textColor="@color/white"
+        android:textSize="10sp"
+        android:textStyle="bold" />
+
+    <ImageView
+        android:id="@+id/imgListFav"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:layout_marginStart="5dp"
+        android:contentDescription="@string/cd_favourite"
+        android:src="@drawable/ic_favorite"
+        android:visibility="gone"
+        app:tint="@color/white" />
+</LinearLayout>

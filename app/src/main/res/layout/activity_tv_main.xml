@@ -5,98 +5,169 @@
     android:id="@+id/tvRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_root"
+    android:background="@drawable/bg_tv_root"
     android:clipChildren="false">
 
-    <!-- ==================== Compact Left Rail ==================== -->
+    <!-- ==================== Global Top Bar (Full Width) ==================== -->
     <LinearLayout
-        android:id="@+id/tvSidebar"
-        android:layout_width="96dp"
-        android:layout_height="0dp"
-        android:background="@drawable/bg_tv_sidebar"
-        android:orientation="vertical"
-        android:paddingTop="10dp"
-        android:paddingBottom="8dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:id="@+id/tvHeader"
+        android:layout_width="0dp"
+        android:layout_height="52dp"
+        android:background="#B3060E1B"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <ImageView
-            android:layout_width="40dp"
-            android:layout_height="34dp"
-            android:layout_gravity="center_horizontal"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_brand_tv_bb" />
+        <ImageButton
+            android:id="@+id/btnHeaderBack"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_tv_action_selector"
+            android:contentDescription="@string/cd_back"
+            android:focusable="true"
+            android:padding="8dp"
+            android:src="@drawable/ic_back"
+            android:visibility="gone"
+            app:tint="@color/white"
+            tools:visibility="visible" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="10dp" />
+        <ImageView
+            android:id="@+id/imgTopBrand"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_marginEnd="10dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_tv_brand" />
+
+        <TextView
+            android:id="@+id/tvHeaderTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="@string/tv_live_tv"
+            android:textColor="@color/tv_text_primary"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/tvBtnSearch"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_tv_action_selector"
+            android:contentDescription="@string/tv_search"
+            android:focusable="true"
+            android:padding="9dp"
+            android:src="@drawable/ic_search"
+            app:tint="@color/white" />
+
+        <ImageButton
+            android:id="@+id/tvBtnRefresh"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_tv_action_selector"
+            android:contentDescription="@string/tv_settings"
+            android:focusable="true"
+            android:padding="9dp"
+            android:src="@drawable/ic_settings"
+            app:tint="@color/white" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/tvHeaderDivider"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="@color/tv_stroke_soft"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvHeader" />
+
+    <!-- ==================== Left Navigation Rail ==================== -->
+    <LinearLayout
+        android:id="@+id/tvSidebar"
+        android:layout_width="174dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_tv_sidebar"
+        android:orientation="vertical"
+        android:paddingStart="10dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="10dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvHeaderDivider">
 
         <!-- Nav: Home -->
         <LinearLayout
             android:id="@+id/navHome"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginStart="6dp"
-            android:layout_marginTop="2dp"
-            android:layout_marginEnd="6dp"
-            android:layout_marginBottom="2dp"
+            android:layout_height="44dp"
+            android:layout_marginBottom="4dp"
             android:background="@drawable/bg_tv_sidebar_item"
             android:clickable="true"
             android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="2dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="10dp">
 
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_home" />
+                android:src="@drawable/ic_home"
+                app:tint="@color/white" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
+                android:layout_marginStart="11dp"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/tv_home"
-                android:textColor="@color/text_primary"
-                android:textSize="10sp"
+                android:textColor="@color/tv_text_primary"
+                android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Nav: Live TV -->
+        <!-- Nav: All Channels -->
         <LinearLayout
             android:id="@+id/navLiveTv"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginStart="6dp"
-            android:layout_marginTop="2dp"
-            android:layout_marginEnd="6dp"
-            android:layout_marginBottom="2dp"
+            android:layout_height="44dp"
+            android:layout_marginBottom="4dp"
             android:background="@drawable/bg_tv_sidebar_item"
             android:clickable="true"
             android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="2dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="10dp">
 
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_brand_tv_bb" />
+                android:src="@drawable/ic_grid"
+                app:tint="@color/white" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
+                android:layout_marginStart="11dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="@string/tv_live_tv"
-                android:textColor="@color/text_primary"
-                android:textSize="10sp"
+                android:text="@string/tv_all_channels"
+                android:textColor="@color/tv_text_primary"
+                android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -104,67 +175,98 @@
         <LinearLayout
             android:id="@+id/navCategories"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginStart="6dp"
-            android:layout_marginTop="2dp"
-            android:layout_marginEnd="6dp"
-            android:layout_marginBottom="2dp"
+            android:layout_height="44dp"
+            android:layout_marginBottom="4dp"
             android:background="@drawable/bg_tv_sidebar_item"
             android:clickable="true"
             android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="2dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="10dp">
 
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_grid" />
+                android:src="@drawable/ic_folder"
+                app:tint="@color/white" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
+                android:layout_marginStart="11dp"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/tv_categories"
-                android:textColor="@color/text_primary"
-                android:textSize="10sp"
+                android:textColor="@color/tv_text_primary"
+                android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Nav: Favourite -->
+        <!-- Nav: Favourites -->
         <LinearLayout
             android:id="@+id/navFavourite"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginStart="6dp"
-            android:layout_marginTop="2dp"
-            android:layout_marginEnd="6dp"
-            android:layout_marginBottom="2dp"
+            android:layout_height="44dp"
+            android:layout_marginBottom="4dp"
             android:background="@drawable/bg_tv_sidebar_item"
             android:clickable="true"
             android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="2dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="10dp">
 
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_favorite" />
+                android:src="@drawable/ic_favorite"
+                app:tint="@color/white" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
+                android:layout_marginStart="11dp"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/tv_favourite"
-                android:textColor="@color/text_primary"
-                android:textSize="10sp"
+                android:textColor="@color/tv_text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Nav: Search -->
+        <LinearLayout
+            android:id="@+id/navSearch"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/bg_tv_sidebar_item"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="10dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_search"
+                app:tint="@color/white" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="11dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/tv_search"
+                android:textColor="@color/tv_text_primary"
+                android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -172,33 +274,65 @@
         <LinearLayout
             android:id="@+id/navSettings"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginStart="6dp"
-            android:layout_marginTop="2dp"
-            android:layout_marginEnd="6dp"
-            android:layout_marginBottom="2dp"
+            android:layout_height="44dp"
+            android:layout_marginBottom="4dp"
             android:background="@drawable/bg_tv_sidebar_item"
             android:clickable="true"
             android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="2dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="10dp">
 
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_settings" />
+                android:src="@drawable/ic_settings"
+                app:tint="@color/white" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
+                android:layout_marginStart="11dp"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/tv_settings"
-                android:textColor="@color/text_primary"
-                android:textSize="10sp"
+                android:textColor="@color/tv_text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Nav: About -->
+        <LinearLayout
+            android:id="@+id/navAbout"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/bg_tv_sidebar_item"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="10dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_info"
+                app:tint="@color/white" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="11dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/tv_about"
+                android:textColor="@color/tv_text_primary"
+                android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -212,10 +346,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp"
+            android:textColor="@color/tv_text_secondary"
+            android:textSize="11sp"
             android:textStyle="bold"
-            tools:text="12:40" />
+            tools:text="20:30" />
 
         <TextView
             android:id="@+id/tvRailVersion"
@@ -228,28 +362,51 @@
             tools:text="v1.0.0" />
     </LinearLayout>
 
-    <!-- ==================== Right Content ==================== -->
+    <!-- ==================== Content Area ==================== -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/tvContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:clipChildren="false"
-        android:paddingStart="32dp"
+        android:paddingStart="18dp"
         android:paddingTop="12dp"
-        android:paddingEnd="32dp"
+        android:paddingEnd="18dp"
         android:paddingBottom="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/tvSidebar"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toBottomOf="@id/tvHeaderDivider">
 
-        <!-- Video Player (exact 16:9 size computed in code) -->
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/tvSplitGuideline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintGuide_percent="0.32" />
+
+        <!-- Categories Screen Heading (visible only on Categories tab) -->
+        <TextView
+            android:id="@+id/tvCategoriesTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/tv_categories"
+            android:textColor="@color/tv_text_primary"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- ============ Player (Home hero / All Channels full-height / Fullscreen) ============ -->
         <FrameLayout
             android:id="@+id/tvPlayerContainer"
             android:layout_width="0dp"
-            android:layout_height="290dp"
-            android:background="@color/black"
+            android:layout_height="280dp"
+            android:background="@drawable/bg_tv_player_card_selector"
             android:clickable="true"
+            android:clipToOutline="true"
             android:focusable="true"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -268,27 +425,155 @@
                 android:layout_width="44dp"
                 android:layout_height="44dp"
                 android:layout_gravity="center"
-                android:indeterminateTint="@color/accent_cyan"
+                android:indeterminateTint="@color/tv_red_bright"
                 android:visibility="gone" />
+
+            <!-- Home hero left horizontal scrim -->
+            <View
+                android:id="@+id/tvHeroScrimLeft"
+                android:layout_width="320dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="start"
+                android:background="@drawable/bg_tv_hero_scrim_left"
+                android:visibility="gone" />
+
+            <!-- Home hero bottom scrim -->
+            <View
+                android:id="@+id/tvHeroScrim"
+                android:layout_width="match_parent"
+                android:layout_height="150dp"
+                android:layout_gravity="bottom"
+                android:background="@drawable/bg_tv_hero_scrim"
+                android:visibility="gone" />
+
+            <!-- Home hero channel identity -->
+            <LinearLayout
+                android:id="@+id/tvHeroInfo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|start"
+                android:layout_marginStart="22dp"
+                android:layout_marginBottom="26dp"
+                android:gravity="start"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <FrameLayout
+                    android:layout_width="112dp"
+                    android:layout_height="70dp"
+                    android:background="@drawable/bg_tv_hero_logo"
+                    android:clipToOutline="true"
+                    android:padding="6dp">
+
+                    <ImageView
+                        android:id="@+id/imgHeroLogo"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_tv_placeholder" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvHeroName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:shadowColor="#CC000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="4"
+                    android:textColor="@color/white"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    tools:text="Gazi TV HD" />
+
+                <TextView
+                    android:id="@+id/tvHeroLive"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_tv_live_badge"
+                    android:drawableStart="@drawable/bg_tv_dot_white"
+                    android:drawablePadding="6dp"
+                    android:gravity="center_vertical"
+                    android:paddingStart="10dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="4dp"
+                    android:text="@string/tv_live_now_pill"
+                    android:textColor="@color/white"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Home hero indicator dots -->
+            <LinearLayout
+                android:id="@+id/tvHeroDots"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="10dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <View
+                    android:id="@+id/heroDot0"
+                    android:layout_width="7dp"
+                    android:layout_height="7dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_tv_hero_dot_active" />
+
+                <View
+                    android:id="@+id/heroDot1"
+                    android:layout_width="6dp"
+                    android:layout_height="6dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_tv_hero_dot_inactive" />
+
+                <View
+                    android:id="@+id/heroDot2"
+                    android:layout_width="6dp"
+                    android:layout_height="6dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_tv_hero_dot_inactive" />
+
+                <View
+                    android:id="@+id/heroDot3"
+                    android:layout_width="6dp"
+                    android:layout_height="6dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_tv_hero_dot_inactive" />
+
+                <View
+                    android:id="@+id/heroDot4"
+                    android:layout_width="6dp"
+                    android:layout_height="6dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_tv_hero_dot_inactive" />
+            </LinearLayout>
 
             <!-- Player Controls Overlay -->
             <FrameLayout
                 android:id="@+id/tvPlayerOverlay"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:visibility="visible">
+                android:visibility="gone">
 
-                <!-- Top Row: channel name + LIVE + fav + quality + aspect + captions -->
+                <!-- Top Row -->
                 <LinearLayout
                     android:id="@+id/tvOverlayTopBar"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    android:layout_height="52dp"
                     android:layout_gravity="top"
                     android:background="@drawable/bg_player_gradient_top"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="12dp">
+                    android:paddingStart="14dp"
+                    android:paddingEnd="10dp">
 
                     <TextView
                         android:id="@+id/tvPlayerChannel"
@@ -297,109 +582,128 @@
                         android:layout_weight="1"
                         android:ellipsize="end"
                         android:maxLines="1"
+                        android:shadowColor="#CC000000"
+                        android:shadowRadius="4"
                         android:textColor="@color/white"
-                        android:textSize="18sp"
+                        android:textSize="17sp"
                         android:textStyle="bold"
-                        tools:text="GTV" />
+                        tools:text="Gazi TV HD" />
 
                     <TextView
                         android:id="@+id/tvLiveBadge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:background="@drawable/bg_live_badge"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_tv_live_badge"
+                        android:drawableStart="@drawable/bg_tv_dot_white"
+                        android:drawablePadding="4dp"
+                        android:gravity="center_vertical"
                         android:paddingStart="8dp"
                         android:paddingTop="3dp"
                         android:paddingEnd="8dp"
                         android:paddingBottom="3dp"
                         android:text="@string/live_badge"
                         android:textColor="@color/white"
-                        android:textSize="12sp"
+                        android:textSize="10sp"
                         android:textStyle="bold"
                         android:visibility="gone" />
 
                     <ImageButton
                         android:id="@+id/tvBtnPlayerFav"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
                         android:background="@drawable/bg_tv_circle_selector"
                         android:contentDescription="@string/cd_favourite"
                         android:focusable="true"
-                        android:padding="10dp"
+                        android:padding="8dp"
                         android:src="@drawable/ic_favorite_border"
                         app:tint="@color/white" />
 
                     <ImageButton
                         android:id="@+id/tvBtnPlayerQuality"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
                         android:layout_marginStart="4dp"
                         android:background="@drawable/bg_tv_circle_selector"
                         android:contentDescription="@string/cd_quality"
                         android:focusable="true"
-                        android:padding="10dp"
+                        android:padding="8dp"
                         android:src="@drawable/ic_quality"
                         app:tint="@color/white" />
 
                     <ImageButton
                         android:id="@+id/tvBtnPlayerAspect"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
                         android:layout_marginStart="4dp"
                         android:background="@drawable/bg_tv_circle_selector"
                         android:contentDescription="@string/cd_aspect"
                         android:focusable="true"
-                        android:padding="10dp"
+                        android:padding="8dp"
                         android:src="@drawable/ic_aspect_ratio"
                         app:tint="@color/white" />
 
                     <ImageButton
                         android:id="@+id/tvBtnPlayerCaptions"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
                         android:layout_marginStart="4dp"
                         android:background="@drawable/bg_tv_circle_selector"
                         android:contentDescription="@string/cd_captions"
                         android:focusable="true"
-                        android:padding="10dp"
+                        android:padding="8dp"
                         android:src="@drawable/ic_captions"
                         app:tint="@color/white" />
                 </LinearLayout>
 
-                <!-- Center Play/Pause -->
+                <!-- Center Play/Pause (used on Home hero & Fullscreen) -->
                 <ImageButton
                     android:id="@+id/tvBtnPlayPause"
-                    android:layout_width="72dp"
-                    android:layout_height="72dp"
+                    android:layout_width="62dp"
+                    android:layout_height="62dp"
                     android:layout_gravity="center"
                     android:background="@drawable/bg_tv_circle_selector"
                     android:contentDescription="@string/cd_play_pause"
                     android:focusable="true"
-                    android:padding="18dp"
+                    android:padding="15dp"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_pause"
                     app:tint="@color/white" />
 
-                <!-- Bottom Row: mute + seek + time + fullscreen -->
+                <!-- Bottom Row: play/pause + mute + red seekbar + Live dot + fullscreen -->
                 <LinearLayout
                     android:id="@+id/tvOverlayBottomBar"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    android:layout_height="50dp"
                     android:layout_gravity="bottom"
                     android:background="@drawable/bg_player_gradient_bottom"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp">
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp">
+
+                    <ImageButton
+                        android:id="@+id/tvBtnBottomPlayPause"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_tv_action_selector"
+                        android:contentDescription="@string/cd_play_pause"
+                        android:focusable="true"
+                        android:padding="8dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_pause"
+                        android:visibility="gone"
+                        app:tint="@color/white"
+                        tools:visibility="visible" />
 
                     <ImageButton
                         android:id="@+id/tvBtnMute"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="@drawable/bg_tv_circle_selector"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_tv_action_selector"
                         android:contentDescription="@string/cd_mute"
                         android:focusable="true"
-                        android:padding="11dp"
+                        android:padding="8dp"
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_volume_up"
                         app:tint="@color/white" />
@@ -408,35 +712,43 @@
                         android:id="@+id/tvPlayerSeekBar"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_marginEnd="10dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:max="1000"
-                        android:maxHeight="6dp"
-                        android:minHeight="6dp"
+                        android:maxHeight="5dp"
+                        android:minHeight="5dp"
                         android:progress="1000"
-                        android:progressDrawable="@drawable/player_seekbar"
+                        android:progressDrawable="@drawable/tv_player_seekbar"
                         android:splitTrack="false"
-                        android:thumb="@drawable/player_seekbar_thumb" />
+                        android:thumb="@drawable/tv_player_seekbar_thumb" />
+
+                    <View
+                        android:id="@+id/tvPlayerLiveDot"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:layout_marginStart="4dp"
+                        android:background="@drawable/bg_tv_dot_red" />
 
                     <TextView
                         android:id="@+id/tvPlayerTime"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
+                        android:layout_marginStart="5dp"
                         android:layout_marginEnd="6dp"
+                        android:text="@string/tv_live_label"
                         android:textColor="@color/white"
-                        android:textSize="14sp"
-                        tools:text="12:24 / 30:00" />
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
 
                     <ImageButton
                         android:id="@+id/tvBtnFullscreen"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="@drawable/bg_tv_circle_selector"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_tv_action_selector"
                         android:contentDescription="@string/cd_fullscreen"
                         android:focusable="true"
-                        android:padding="11dp"
+                        android:padding="8dp"
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_fullscreen"
                         app:tint="@color/white" />
@@ -463,7 +775,7 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:layout_marginBottom="8dp"
-                    android:indeterminateTint="@color/accent_cyan"
+                    android:indeterminateTint="@color/tv_red_bright"
                     android:visibility="gone" />
 
                 <TextView
@@ -480,13 +792,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:textColor="@color/accent_cyan"
+                    android:textColor="@color/tv_red_bright"
                     android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/tvBtnRetryStream"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
+                    android:layout_height="40dp"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/bg_tv_action_selector"
                     android:clickable="true"
@@ -495,14 +807,14 @@
                     android:paddingStart="18dp"
                     android:paddingEnd="18dp"
                     android:text="@string/retry"
-                    android:textColor="@color/accent_cyan"
-                    android:textSize="15sp"
+                    android:textColor="@color/tv_red_bright"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvBtnNextStream"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
+                    android:layout_height="40dp"
                     android:layout_marginTop="8dp"
                     android:background="@drawable/bg_tv_action_selector"
                     android:clickable="true"
@@ -511,35 +823,21 @@
                     android:paddingStart="18dp"
                     android:paddingEnd="18dp"
                     android:text="@string/play_next_channel"
-                    android:textColor="@color/accent_cyan"
-                    android:textSize="15sp"
+                    android:textColor="@color/tv_red_bright"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </FrameLayout>
 
-        <!-- Category Chips Row (Categories tab) -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvTvCategories"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:clipToPadding="false"
-            android:paddingTop="6dp"
-            android:paddingBottom="2dp"
-            android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvPlayerContainer" />
-
-
-        <!-- Channels Section Header -->
+        <!-- Section Header (Popular Channels / My Favourites) -->
         <LinearLayout
             android:id="@+id/tvChannelsHeader"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingTop="8dp"
-            android:paddingBottom="4dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvPlayerContainer">
@@ -550,55 +848,46 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:text="@string/tv_channels"
-                android:textColor="@color/text_primary"
-                android:textSize="24sp"
+                android:text="@string/tv_popular_channels"
+                android:textColor="@color/tv_text_primary"
+                android:textSize="18sp"
                 android:textStyle="bold" />
-
-            <ImageButton
-                android:id="@+id/tvBtnRefresh"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:background="@drawable/bg_tv_action_selector"
-                android:clickable="true"
-                android:contentDescription="@string/cd_refresh"
-                android:focusable="true"
-                android:padding="10dp"
-                android:src="@drawable/ic_refresh"
-                app:tint="@color/white" />
-
-            <ImageButton
-                android:id="@+id/tvBtnSearch"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:layout_marginStart="4dp"
-                android:background="@drawable/bg_tv_action_selector"
-                android:clickable="true"
-                android:contentDescription="@string/tv_search"
-                android:focusable="true"
-                android:padding="10dp"
-                android:src="@drawable/ic_search"
-                app:tint="@color/white" />
 
             <TextView
                 android:id="@+id/tvSeeAll"
                 android:layout_width="wrap_content"
-                android:layout_height="46dp"
-                android:layout_marginStart="4dp"
+                android:layout_height="32dp"
                 android:background="@drawable/bg_tv_action_selector"
                 android:clickable="true"
+                android:drawableEnd="@drawable/ic_arrow_right"
+                android:drawablePadding="4dp"
+                android:drawableTint="@color/tv_text_secondary"
                 android:focusable="true"
                 android:gravity="center"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="8dp"
                 android:text="@string/tv_see_all"
-                android:textColor="@color/accent_cyan"
-                android:textSize="16sp"
+                android:textColor="@color/tv_text_primary"
+                android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Channel Row / Grid -->
+        <!-- Category Tiles (Categories tab: 3x3 full-width grid) -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvTvCategories"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvCategoriesTitle" />
+
+        <!-- Channel Row / Grid / All Channels List -->
         <FrameLayout
             android:id="@+id/tvChannelRowContainer"
             android:layout_width="0dp"
@@ -615,37 +904,9 @@
                 android:layout_height="match_parent"
                 android:clipChildren="false"
                 android:clipToPadding="false"
-                android:paddingStart="56dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="56dp"
-                android:paddingBottom="4dp" />
-
-            <ImageButton
-                android:id="@+id/tvBtnRowPrev"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_gravity="center_vertical|start"
-                android:layout_marginStart="2dp"
-                android:background="@drawable/bg_tv_circle_selector"
-                android:contentDescription="@string/cd_back"
-                android:focusable="true"
-                android:padding="12dp"
-                android:src="@drawable/ic_back"
-                app:tint="@color/white" />
-
-            <ImageButton
-                android:id="@+id/tvBtnRowNext"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_gravity="center_vertical|end"
-                android:layout_marginEnd="2dp"
-                android:background="@drawable/bg_tv_circle_selector"
-                android:contentDescription="@string/cd_next_channel"
-                android:focusable="true"
-                android:padding="12dp"
-                android:rotation="180"
-                android:src="@drawable/ic_back"
-                app:tint="@color/white" />
+                android:overScrollMode="never"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp" />
 
             <TextView
                 android:id="@+id/tvEmptyState"
@@ -655,8 +916,8 @@
                 android:gravity="center"
                 android:padding="24dp"
                 android:text="@string/empty_channels"
-                android:textColor="@color/text_secondary"
-                android:textSize="18sp"
+                android:textColor="@color/tv_text_secondary"
+                android:textSize="16sp"
                 android:visibility="gone" />
 
             <ProgressBar
@@ -664,11 +925,125 @@
                 android:layout_width="44dp"
                 android:layout_height="44dp"
                 android:layout_gravity="center"
-                android:indeterminateTint="@color/accent_cyan"
+                android:indeterminateTint="@color/tv_red_bright"
                 android:visibility="gone" />
         </FrameLayout>
 
-        <!-- Settings Panel (full height, two columns) -->
+        <!-- Favourites now-playing mini card -->
+        <LinearLayout
+            android:id="@+id/favNowPlaying"
+            android:layout_width="0dp"
+            android:layout_height="108dp"
+            android:background="@drawable/bg_tv_mini_player_selector"
+            android:clickable="true"
+            android:focusable="true"
+            android:orientation="vertical"
+            android:paddingStart="10dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="4dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="160dp"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_tv_thumb"
+                    android:clipToOutline="true"
+                    android:padding="6dp">
+
+                    <ImageView
+                        android:id="@+id/tvFavMiniLogo"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_tv_placeholder" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvFavMiniName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
+                        android:maxLines="1"
+                        android:textColor="@color/tv_text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        tools:text="Gazi TV HD" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:id="@+id/tvFavMiniDot"
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
+                            android:background="@drawable/bg_tv_dot_red" />
+
+                        <TextView
+                            android:id="@+id/tvFavMiniLive"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:text="@string/tv_live_now"
+                            android:textColor="@color/tv_text_secondary"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btnFavMiniPlay"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:background="@drawable/bg_tv_mini_play_selector"
+                    android:contentDescription="@string/cd_play_pause"
+                    android:focusable="true"
+                    android:padding="11dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_pause"
+                    app:tint="#081120" />
+            </LinearLayout>
+
+            <SeekBar
+                android:id="@+id/tvFavMiniSeek"
+                android:layout_width="match_parent"
+                android:layout_height="16dp"
+                android:layout_marginTop="2dp"
+                android:clickable="false"
+                android:focusable="false"
+                android:max="1000"
+                android:maxHeight="4dp"
+                android:minHeight="4dp"
+                android:progress="1000"
+                android:progressDrawable="@drawable/tv_player_seekbar"
+                android:splitTrack="false"
+                android:thumb="@drawable/tv_player_seekbar_thumb" />
+        </LinearLayout>
+
+        <!-- Settings Panel (two columns) -->
         <ScrollView
             android:id="@+id/tvSettingsPanel"
             android:layout_width="0dp"
@@ -684,22 +1059,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingStart="4dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="4dp"
+                android:paddingStart="2dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="2dp"
                 android:paddingBottom="8dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/tv_settings"
-                    android:textColor="@color/accent_cyan"
-                    android:textSize="26sp"
-                    android:textStyle="bold" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="12dp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -709,6 +1072,7 @@
 
                     <!-- Left column -->
                     <LinearLayout
+                        android:id="@+id/settingsLeftCol"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -717,155 +1081,155 @@
                         <LinearLayout
                             android:id="@+id/rowTvQuality"
                             android:layout_width="match_parent"
-                            android:layout_height="60dp"
-                            android:layout_marginBottom="10dp"
+                            android:layout_height="54dp"
+                            android:layout_marginBottom="9dp"
                             android:background="@drawable/bg_tv_row_selector"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:paddingStart="20dp"
-                            android:paddingEnd="20dp">
+                            android:paddingStart="18dp"
+                            android:paddingEnd="18dp">
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="@string/setting_quality"
-                                android:textColor="@color/text_primary"
-                                android:textSize="17sp" />
+                                android:textColor="@color/tv_text_primary"
+                                android:textSize="16sp" />
 
                             <TextView
                                 android:id="@+id/tvQualityValue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/quality_auto"
-                                android:textColor="@color/accent_cyan"
-                                android:textSize="15sp"
+                                android:textColor="@color/tv_red_bright"
+                                android:textSize="14sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
                         <LinearLayout
                             android:id="@+id/rowTvLanguage"
                             android:layout_width="match_parent"
-                            android:layout_height="60dp"
-                            android:layout_marginBottom="10dp"
+                            android:layout_height="54dp"
+                            android:layout_marginBottom="9dp"
                             android:background="@drawable/bg_tv_row_selector"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:paddingStart="20dp"
-                            android:paddingEnd="20dp">
+                            android:paddingStart="18dp"
+                            android:paddingEnd="18dp">
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="@string/setting_language"
-                                android:textColor="@color/text_primary"
-                                android:textSize="17sp" />
+                                android:textColor="@color/tv_text_primary"
+                                android:textSize="16sp" />
 
                             <TextView
                                 android:id="@+id/tvLanguageValue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/lang_english"
-                                android:textColor="@color/accent_cyan"
-                                android:textSize="15sp"
+                                android:textColor="@color/tv_red_bright"
+                                android:textSize="14sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
                         <LinearLayout
                             android:id="@+id/rowTvSort"
                             android:layout_width="match_parent"
-                            android:layout_height="60dp"
-                            android:layout_marginBottom="10dp"
+                            android:layout_height="54dp"
+                            android:layout_marginBottom="9dp"
                             android:background="@drawable/bg_tv_row_selector"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:paddingStart="20dp"
-                            android:paddingEnd="20dp">
+                            android:paddingStart="18dp"
+                            android:paddingEnd="18dp">
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="@string/setting_sort"
-                                android:textColor="@color/text_primary"
-                                android:textSize="17sp" />
+                                android:textColor="@color/tv_text_primary"
+                                android:textSize="16sp" />
 
                             <TextView
                                 android:id="@+id/tvSortValue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/sort_number"
-                                android:textColor="@color/accent_cyan"
-                                android:textSize="15sp"
+                                android:textColor="@color/tv_red_bright"
+                                android:textSize="14sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
                         <LinearLayout
                             android:id="@+id/rowTvSleepTimer"
                             android:layout_width="match_parent"
-                            android:layout_height="60dp"
-                            android:layout_marginBottom="10dp"
+                            android:layout_height="54dp"
+                            android:layout_marginBottom="9dp"
                             android:background="@drawable/bg_tv_row_selector"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:paddingStart="20dp"
-                            android:paddingEnd="20dp">
+                            android:paddingStart="18dp"
+                            android:paddingEnd="18dp">
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="@string/setting_sleep_timer"
-                                android:textColor="@color/text_primary"
-                                android:textSize="17sp" />
+                                android:textColor="@color/tv_text_primary"
+                                android:textSize="16sp" />
 
                             <TextView
                                 android:id="@+id/tvSleepValue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/sleep_off"
-                                android:textColor="@color/accent_cyan"
-                                android:textSize="15sp"
+                                android:textColor="@color/tv_red_bright"
+                                android:textSize="14sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
                         <LinearLayout
                             android:id="@+id/rowTvResume"
                             android:layout_width="match_parent"
-                            android:layout_height="60dp"
-                            android:layout_marginBottom="10dp"
+                            android:layout_height="54dp"
+                            android:layout_marginBottom="9dp"
                             android:background="@drawable/bg_tv_row_selector"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:paddingStart="20dp"
-                            android:paddingEnd="20dp">
+                            android:paddingStart="18dp"
+                            android:paddingEnd="18dp">
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="@string/setting_resume_channel"
-                                android:textColor="@color/text_primary"
-                                android:textSize="17sp" />
+                                android:textColor="@color/tv_text_primary"
+                                android:textSize="16sp" />
 
                             <TextView
                                 android:id="@+id/tvResumeValue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/state_on"
-                                android:textColor="@color/accent_cyan"
-                                android:textSize="15sp"
+                                android:textColor="@color/tv_red_bright"
+                                android:textSize="14sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </LinearLayout>
@@ -876,6 +1240,7 @@
 
                     <!-- Right column -->
                     <LinearLayout
+                        android:id="@+id/settingsRightCol"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -884,93 +1249,93 @@
                         <LinearLayout
                             android:id="@+id/rowTvAutoBoot"
                             android:layout_width="match_parent"
-                            android:layout_height="60dp"
-                            android:layout_marginBottom="10dp"
+                            android:layout_height="54dp"
+                            android:layout_marginBottom="9dp"
                             android:background="@drawable/bg_tv_row_selector"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:paddingStart="20dp"
-                            android:paddingEnd="20dp">
+                            android:paddingStart="18dp"
+                            android:paddingEnd="18dp">
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="@string/setting_auto_boot"
-                                android:textColor="@color/text_primary"
-                                android:textSize="17sp" />
+                                android:textColor="@color/tv_text_primary"
+                                android:textSize="16sp" />
 
                             <TextView
                                 android:id="@+id/tvAutoBootValue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/state_off"
-                                android:textColor="@color/accent_cyan"
-                                android:textSize="15sp"
+                                android:textColor="@color/tv_red_bright"
+                                android:textSize="14sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
                         <TextView
                             android:id="@+id/rowTvRemoteGuide"
                             android:layout_width="match_parent"
-                            android:layout_height="60dp"
-                            android:layout_marginBottom="10dp"
+                            android:layout_height="54dp"
+                            android:layout_marginBottom="9dp"
                             android:background="@drawable/bg_tv_row_selector"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center_vertical"
-                            android:paddingStart="20dp"
-                            android:paddingEnd="20dp"
+                            android:paddingStart="18dp"
+                            android:paddingEnd="18dp"
                             android:text="@string/setting_remote_guide"
-                            android:textColor="@color/text_primary"
-                            android:textSize="17sp" />
+                            android:textColor="@color/tv_text_primary"
+                            android:textSize="16sp" />
 
                         <TextView
                             android:id="@+id/rowTvClearRecents"
                             android:layout_width="match_parent"
-                            android:layout_height="60dp"
-                            android:layout_marginBottom="10dp"
+                            android:layout_height="54dp"
+                            android:layout_marginBottom="9dp"
                             android:background="@drawable/bg_tv_row_selector"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center_vertical"
-                            android:paddingStart="20dp"
-                            android:paddingEnd="20dp"
+                            android:paddingStart="18dp"
+                            android:paddingEnd="18dp"
                             android:text="@string/setting_clear_recents"
-                            android:textColor="@color/text_primary"
-                            android:textSize="17sp" />
+                            android:textColor="@color/tv_text_primary"
+                            android:textSize="16sp" />
 
                         <TextView
                             android:id="@+id/rowTvCheckUpdate"
                             android:layout_width="match_parent"
-                            android:layout_height="60dp"
-                            android:layout_marginBottom="10dp"
+                            android:layout_height="54dp"
+                            android:layout_marginBottom="9dp"
                             android:background="@drawable/bg_tv_row_selector"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center_vertical"
-                            android:paddingStart="20dp"
-                            android:paddingEnd="20dp"
+                            android:paddingStart="18dp"
+                            android:paddingEnd="18dp"
                             android:text="@string/setting_check_update"
-                            android:textColor="@color/text_primary"
-                            android:textSize="17sp" />
+                            android:textColor="@color/tv_text_primary"
+                            android:textSize="16sp" />
 
                         <TextView
                             android:id="@+id/rowTvAbout"
                             android:layout_width="match_parent"
-                            android:layout_height="60dp"
-                            android:layout_marginBottom="10dp"
+                            android:layout_height="54dp"
+                            android:layout_marginBottom="9dp"
                             android:background="@drawable/bg_tv_row_selector"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center_vertical"
-                            android:paddingStart="20dp"
-                            android:paddingEnd="20dp"
+                            android:paddingStart="18dp"
+                            android:paddingEnd="18dp"
                             android:text="@string/setting_about"
-                            android:textColor="@color/text_primary"
-                            android:textSize="17sp" />
+                            android:textColor="@color/tv_text_primary"
+                            android:textSize="16sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -978,22 +1343,60 @@
                     android:id="@+id/tvVersionFooter"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="8dp"
                     android:gravity="center"
-                    android:textColor="@color/text_muted"
-                    android:textSize="13sp"
+                    android:textColor="@color/tv_text_muted"
+                    android:textSize="12sp"
                     tools:text="BanglaBeam v1.0.0" />
             </LinearLayout>
         </ScrollView>
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Bottom pill toast (matching "Added to Favourites" design) -->
+    <LinearLayout
+        android:id="@+id/tvToastPill"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_marginBottom="18dp"
+        android:background="@drawable/bg_tv_toast"
+        android:clickable="false"
+        android:elevation="12dp"
+        android:focusable="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="18dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/imgTvToastIcon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_check_circle" />
+
+        <TextView
+            android:id="@+id/tvToastText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="9dp"
+            android:textColor="@color/white"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            tools:text="Added to Favourites" />
+    </LinearLayout>
 
     <!-- Channel Number OSD (top-right, non-modal) -->
     <FrameLayout
         android:id="@+id/tvChannelNumberOverlay"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:layout_marginEnd="32dp"
+        android:layout_marginTop="62dp"
+        android:layout_marginEnd="24dp"
         android:clickable="false"
         android:focusable="false"
         android:visibility="gone"

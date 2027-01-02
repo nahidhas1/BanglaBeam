@@ -21,9 +21,11 @@ import com.banglabeam.tv.data.Channel
  */
 class TvChannelAdapter(
     private val onChannelClick: (Channel) -> Unit,
-    private val onChannelFocused: (Channel) -> Unit = {}
+    private val onChannelFocused: (Channel) -> Unit = {},
+    private val onChannelLongClick: (Channel) -> Unit = {}
 ) : ListAdapter<ChannelRow, TvChannelAdapter.VH>(ChannelRowDiff) {
 
+    private var fixedWidthDp: Int? = 140
     private var source: List<Channel> = emptyList()
     private var playingChannelId: String? = null
     private var favouriteIds: Set<String> = emptySet()
@@ -66,6 +68,14 @@ class TvChannelAdapter(
         submitRows()
     }
 
+    /** Fixed card width for horizontal rows; null stretches cards in grid cells. */
+    fun setFixedWidth(widthDp: Int?) {
+        if (fixedWidthDp != widthDp) {
+            fixedWidthDp = widthDp
+            notifyDataSetChanged()
+        }
+    }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_tv_channel, parent, false)
@@ -73,11 +83,11 @@ class TvChannelAdapter(
         val density = view.resources.displayMetrics.density
         holder.cardRoot.setOnFocusChangeListener { v, hasFocus ->
             v.animate()
-                .scaleX(if (hasFocus) 1.05f else 1f)
-                .scaleY(if (hasFocus) 1.05f else 1f)
+                .scaleX(if (hasFocus) 1.04f else 1f)
+                .scaleY(if (hasFocus) 1.04f else 1f)
                 .setDuration(140L)
                 .start()
-            v.translationZ = if (hasFocus) 8f * density else 0f
+            v.translationZ = if (hasFocus) 6f * density else 0f
             if (hasFocus) {
                 val pos = holder.bindingAdapterPosition
                 if (pos != RecyclerView.NO_POSITION) {
@@ -94,6 +104,7 @@ class TvChannelAdapter(
         val ctx = holder.itemView.context
 
         if (!holder.cardRoot.isFocused) {
+            holder.cardRoot.animate().cancel()
             holder.cardRoot.scaleX = 1f
             holder.cardRoot.scaleY = 1f
             holder.cardRoot.translationZ = 0f
@@ -105,16 +116,21 @@ class TvChannelAdapter(
         holder.tvOfflineBadge.visibility = if (row.isOffline) View.VISIBLE else View.GONE
         holder.tvPlayingBadge.visibility = if (row.isPlaying) View.VISIBLE else View.GONE
 
-        // Selected state drives the cyan playing border (bg_tv_card_selector).
+        val widthDp = fixedWidthDp
+        val targetWidth = if (widthDp != null) {
+            (widthDp * ctx.resources.displayMetrics.density).toInt()
+        } else {
+            ViewGroup.LayoutParams.MATCH_PARENT
+        }
+        if (holder.itemView.layoutParams.width != targetWidth) {
+            holder.itemView.layoutParams.width = targetWidth
+        }
+
+        // Selected state drives the red playing border (bg_tv_card_selector).
         holder.cardRoot.isSelected = row.isPlaying
 
         holder.tvName.text = ch.name
-        holder.tvName.setTextColor(
-            ContextCompat.getColor(
-                ctx,
-                if (row.isPlaying) R.color.accent_cyan else R.color.channel_name
-            )
-        )
+        holder.tvName.setTextColor(ContextCompat.getColor(ctx, R.color.tv_text_primary))
 
         holder.imgFavBadge.visibility = if (row.isFavourite) View.VISIBLE else View.GONE
 
@@ -131,7 +147,7 @@ class TvChannelAdapter(
 
         holder.cardRoot.setOnClickListener { onChannelClick(ch) }
         holder.cardRoot.setOnLongClickListener {
-            onChannelClick(ch)
+            onChannelLongClick(ch)
             true
         }
     }

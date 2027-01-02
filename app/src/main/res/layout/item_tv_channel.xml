@@ -3,31 +3,28 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/tvCardRoot"
-    android:layout_width="170dp"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
+    android:layout_margin="5dp"
     android:background="@drawable/bg_tv_card_selector"
     android:clickable="true"
     android:focusable="true"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:padding="8dp">
+    android:padding="4dp">
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="72dp"
-        android:background="@drawable/bg_logo_box"
-        android:clipToOutline="true"
-        android:padding="6dp">
+        android:layout_height="90dp"
+        android:background="@drawable/bg_tv_card_logo_tile"
+        android:clipToOutline="true">
 
         <ImageView
             android:id="@+id/imgTvChannelLogo"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@drawable/bg_logo_inner"
-            android:clipToOutline="true"
             android:contentDescription="@null"
-            android:padding="2dp"
+            android:padding="8dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_tv_placeholder" />
 
@@ -36,14 +33,18 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="top|start"
-            android:background="@drawable/bg_playing_badge"
+            android:layout_margin="5dp"
+            android:background="@drawable/bg_tv_live_badge"
+            android:drawableStart="@drawable/bg_tv_dot_white"
+            android:drawablePadding="4dp"
+            android:gravity="center_vertical"
             android:paddingStart="6dp"
             android:paddingTop="2dp"
             android:paddingEnd="6dp"
             android:paddingBottom="2dp"
             android:text="@string/live_badge"
-            android:textColor="@color/bg_root"
-            android:textSize="9sp"
+            android:textColor="@color/white"
+            android:textSize="8sp"
             android:textStyle="bold"
             android:visibility="gone"
             tools:visibility="visible" />
@@ -52,7 +53,8 @@
             android:id="@+id/tvTvOfflineBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="top|end"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="5dp"
             android:background="@drawable/bg_offline_badge"
             android:paddingStart="6dp"
             android:paddingTop="2dp"
@@ -60,21 +62,23 @@
             android:paddingBottom="2dp"
             android:text="@string/offline_badge"
             android:textColor="@color/white"
-            android:textSize="9sp"
+            android:textSize="8sp"
             android:textStyle="bold"
             android:visibility="gone" />
 
         <ImageView
             android:id="@+id/imgTvFavBadge"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_gravity="bottom|end"
-            android:background="@drawable/bg_fav_shortcut"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="5dp"
+            android:background="@drawable/bg_tv_fav_circle"
             android:contentDescription="@string/cd_favourite"
-            android:padding="3dp"
+            android:padding="5dp"
             android:src="@drawable/ic_favorite"
             android:visibility="gone"
-            app:tint="@color/accent_pink" />
+            app:tint="@color/white"
+            tools:visibility="visible" />
     </FrameLayout>
 
     <TextView
@@ -82,12 +86,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
+        android:layout_marginBottom="2dp"
         android:ellipsize="end"
         android:fontFamily="sans-serif-medium"
         android:gravity="center"
-        android:maxLines="2"
+        android:maxLines="1"
         android:minLines="1"
-        android:textColor="@color/channel_name"
-        android:textSize="16sp"
-        tools:text="GTV" />
+        android:textColor="@color/tv_text_primary"
+        android:textSize="13sp"
+        tools:text="Gazi TV" />
 </LinearLayout>
