@@ -72,9 +72,9 @@ class CategoryAdapter(
             holder.tvCount.visibility = View.GONE
         }
 
-        holder.itemView.setBackgroundResource(
-            if (isSelected) R.drawable.bg_category_chip_selected else R.drawable.bg_category_chip
-        )
+        // Background is a selector (bg_tv_chip_selector): selected + focused
+        // states are driven by the view's selected/focused flags.
+        holder.itemView.isSelected = isSelected
         val selectedContentColor = ContextCompat.getColor(ctx, R.color.bg_root)
         holder.tvName.setTextColor(
             if (isSelected) selectedContentColor else ContextCompat.getColor(ctx, R.color.text_primary)

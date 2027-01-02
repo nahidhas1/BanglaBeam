@@ -3,23 +3,23 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/categoryChip"
     android:layout_width="wrap_content"
-    android:layout_height="34dp"
+    android:layout_height="44dp"
     android:layout_marginEnd="8dp"
-    android:background="@drawable/bg_category_chip"
+    android:background="@drawable/bg_tv_chip_selector"
     android:clickable="true"
     android:focusable="true"
     android:gravity="center"
-    android:minWidth="56dp"
+    android:minWidth="64dp"
     android:orientation="horizontal"
-    android:paddingStart="12dp"
-    android:paddingEnd="8dp">
+    android:paddingStart="14dp"
+    android:paddingEnd="10dp">
 
     <TextView
         android:id="@+id/tvCategoryName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textColor="@color/text_primary"
-        android:textSize="12sp"
+        android:textSize="14sp"
         android:textStyle="bold"
         tools:text="General" />
 
@@ -34,7 +34,7 @@
         android:paddingEnd="6dp"
         android:paddingBottom="1dp"
         android:textColor="@color/text_secondary"
-        android:textSize="10sp"
+        android:textSize="11sp"
         android:textStyle="bold"
         tools:text="66" />
 </LinearLayout>

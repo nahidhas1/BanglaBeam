@@ -102,6 +102,8 @@
     <!-- TV channel search -->
     <string name="tv_search">Search</string>
     <string name="tv_no_results">No channels found</string>
+    <string name="tv_connecting">Connecting…</string>
+    <string name="tv_retrying_in">Retrying in %1$ds…</string>
     <string name="search_clear">Clear</string>
 
     <!-- Player options: captions -->
@@ -129,5 +131,5 @@
     <string name="state_on">On</string>
     <string name="state_off">Off</string>
     <string name="setting_remote_guide">Remote Guide</string>
-    <string name="remote_guide_message">D-pad — Move focus (on Home row: change channel)\nOK / Center — Open the selected item\nCH+ / CH− — Next / previous channel\n0–9 — Type a channel number (OK = jump, Back = correct)\nBack — Exit fullscreen / go back\nPlay / Pause — Pause or resume playback</string>
+    <string name="remote_guide_message">D-pad — Move focus between controls\nOK / Center — Open the selected item (on player: show controls)\nCH+ / CH− — Next / previous channel\n0–9 — Type a channel number (OK = jump, Back = correct)\nBack — Exit fullscreen / go back\nPlay / Pause — Pause or resume playback</string>
 </resources>

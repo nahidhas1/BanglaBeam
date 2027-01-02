@@ -102,6 +102,8 @@
     <!-- TV channel search -->
     <string name="tv_search">সার্চ</string>
     <string name="tv_no_results">কোনো চ্যানেল পাওয়া যায়নি</string>
+    <string name="tv_connecting">সংযোগ হচ্ছে…</string>
+    <string name="tv_retrying_in">%1$d সেকেন্ডে আবার চেষ্টা…</string>
     <string name="search_clear">মুছুন</string>
 
     <!-- Player options: captions -->
@@ -129,5 +131,5 @@
     <string name="state_on">চালু</string>
     <string name="state_off">বন্ধ</string>
     <string name="setting_remote_guide">রিমোট গাইড</string>
-    <string name="remote_guide_message">D-pad — ফোকাস সরান (হোম রোতে: চ্যানেল বদল)\nOK / মাঝের বাটন — নির্বাচিত আইটেম খুলুন\nCH+ / CH− — পরবর্তী / আগের চ্যানেল\n0–9 — চ্যানেল নম্বর লিখুন (OK = যান, Back = ঠিক করুন)\nBack — ফুলস্ক্রিন বন্ধ / পেছনে যান\nPlay / Pause — প্লেয়াব্যাক থামান / চালু করুন</string>
+    <string name="remote_guide_message">D-pad — কন্ট্রোলের মধ্যে ফোকাস সরান\nOK / মাঝের বাটন — নির্বাচিত আইটেম খুলুন (প্লেয়ারে: কন্ট্রোল দেখান)\nCH+ / CH− — পরবর্তী / আগের চ্যানেল\n0–9 — চ্যানেল নম্বর লিখুন (OK = যান, Back = ঠিক করুন)\nBack — ফুলস্ক্রিন বন্ধ / পেছনে যান\nPlay / Pause — প্লেয়াব্যাক থামান / চালু করুন</string>
 </resources>

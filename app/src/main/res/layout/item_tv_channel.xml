@@ -11,14 +11,14 @@
     android:focusable="true"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:padding="10dp">
+    android:padding="8dp">
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="86dp"
+        android:layout_height="72dp"
         android:background="@drawable/bg_logo_box"
         android:clipToOutline="true"
-        android:padding="8dp">
+        android:padding="6dp">
 
         <ImageView
             android:id="@+id/imgTvChannelLogo"
@@ -43,7 +43,7 @@
             android:paddingBottom="2dp"
             android:text="@string/live_badge"
             android:textColor="@color/bg_root"
-            android:textSize="10sp"
+            android:textSize="9sp"
             android:textStyle="bold"
             android:visibility="gone"
             tools:visibility="visible" />
@@ -60,18 +60,18 @@
             android:paddingBottom="2dp"
             android:text="@string/offline_badge"
             android:textColor="@color/white"
-            android:textSize="10sp"
+            android:textSize="9sp"
             android:textStyle="bold"
             android:visibility="gone" />
 
         <ImageView
             android:id="@+id/imgTvFavBadge"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:layout_gravity="bottom|end"
             android:background="@drawable/bg_fav_shortcut"
             android:contentDescription="@string/cd_favourite"
-            android:padding="4dp"
+            android:padding="3dp"
             android:src="@drawable/ic_favorite"
             android:visibility="gone"
             app:tint="@color/accent_pink" />
@@ -81,13 +81,13 @@
         android:id="@+id/tvTvChannelName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="6dp"
         android:ellipsize="end"
         android:fontFamily="sans-serif-medium"
         android:gravity="center"
         android:maxLines="2"
         android:minLines="1"
         android:textColor="@color/channel_name"
-        android:textSize="14sp"
+        android:textSize="16sp"
         tools:text="GTV" />
 </LinearLayout>

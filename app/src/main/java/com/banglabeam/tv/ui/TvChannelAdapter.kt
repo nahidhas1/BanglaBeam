@@ -20,7 +20,8 @@ import com.banglabeam.tv.data.Channel
  * (each card is focusable, background switches via bg_tv_card_selector).
  */
 class TvChannelAdapter(
-    private val onChannelClick: (Channel) -> Unit
+    private val onChannelClick: (Channel) -> Unit,
+    private val onChannelFocused: (Channel) -> Unit = {}
 ) : ListAdapter<ChannelRow, TvChannelAdapter.VH>(ChannelRowDiff) {
 
     private var source: List<Channel> = emptyList()
@@ -68,7 +69,23 @@ class TvChannelAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_tv_channel, parent, false)
-        return VH(view)
+        val holder = VH(view)
+        val density = view.resources.displayMetrics.density
+        holder.cardRoot.setOnFocusChangeListener { v, hasFocus ->
+            v.animate()
+                .scaleX(if (hasFocus) 1.05f else 1f)
+                .scaleY(if (hasFocus) 1.05f else 1f)
+                .setDuration(140L)
+                .start()
+            v.translationZ = if (hasFocus) 8f * density else 0f
+            if (hasFocus) {
+                val pos = holder.bindingAdapterPosition
+                if (pos != RecyclerView.NO_POSITION) {
+                    onChannelFocused(getItem(pos).channel)
+                }
+            }
+        }
+        return holder
     }
 
     override fun onBindViewHolder(holder: VH, position: Int) {
@@ -76,13 +93,19 @@ class TvChannelAdapter(
         val ch = row.channel
         val ctx = holder.itemView.context
 
+        if (!holder.cardRoot.isFocused) {
+            holder.cardRoot.scaleX = 1f
+            holder.cardRoot.scaleY = 1f
+            holder.cardRoot.translationZ = 0f
+        }
+
         // Offline channels stay visible but are dimmed with a clear badge.
         holder.imgLogo.alpha = if (row.isOffline) 0.45f else 1f
         holder.tvName.alpha = if (row.isOffline) 0.55f else 1f
         holder.tvOfflineBadge.visibility = if (row.isOffline) View.VISIBLE else View.GONE
         holder.tvPlayingBadge.visibility = if (row.isPlaying) View.VISIBLE else View.GONE
 
-        // Selected state drives the purple focus border (bg_tv_card_selector).
+        // Selected state drives the cyan playing border (bg_tv_card_selector).
         holder.cardRoot.isSelected = row.isPlaying
 
         holder.tvName.text = ch.name
